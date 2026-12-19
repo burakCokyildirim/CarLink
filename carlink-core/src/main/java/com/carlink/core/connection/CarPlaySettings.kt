@@ -71,6 +71,11 @@ data class CarPlayEngineSettings(
     /** Calls play as media (DiPlay's "Calls through the media output", `AirPlayPersistence.saveCallMediaOutput`, GitHub #32). */
     val callAudioAsMedia: Boolean = false,
     val resumeMusic: Boolean = false,
+    /** Video while parked on the driver's word (`ManualParkedVideo`, DiPlay #562); works on any vehicle profile. */
+    val manualParkedVideo: Boolean = false,
+    /** Sign with the board's MFi chip ([BoardMfi]); [boardMfiPath] empty starts a search. */
+    val useBoardMfi: Boolean = false,
+    val boardMfiPath: String = "",
     /** Music lowered during navigation prompts (`HostAudio.duckMediaForPrompts`, GitHub #83). */
     val duckMusicForDirections: Boolean = true,
     /** Same Wi-Fi over this screen's Ethernet: DiPlay attaches to that interface, not to Wi-Fi (#87). */
@@ -254,6 +259,9 @@ object CarPlaySettingsPolicy {
             micGainDb = settings.micGainDb,
             callAudioAsMedia = settings.callAudioAsMedia,
             resumeMusic = settings.resumeMusic,
+            manualParkedVideo = settings.manualParkedVideo,
+            useBoardMfi = settings.useBoardMfi,
+            boardMfiPath = settings.boardMfiPath,
             duckMusicForDirections = settings.duckMusicForDirections,
             sameWifiWired = settings.sameWifiWired,
             legacyStreamTypes = audioStreams,
@@ -336,7 +344,7 @@ object CarPlaySettingsPolicy {
             fun off(isOn: (Context) -> Boolean, set: (Context, Boolean) -> Unit) { if (isOn(context)) set(context, false) }
             off(BydOutputSettings::batteryToIphone, BydOutputSettings::setBatteryToIphone)
             off(BydOutputSettings::wheelSpeedToIphone, BydOutputSettings::setWheelSpeedToIphone)
-            off(BydOutputSettings::videoWhileParked, BydOutputSettings::setVideoWhileParked)
+            if (!values.manualParkedVideo) off(BydOutputSettings::videoWhileParked, BydOutputSettings::setVideoWhileParked)
             off(BydOutputSettings::clusterSong, BydOutputSettings::setClusterSong)
             off(BydOutputSettings::hudSong, BydOutputSettings::setHudSong)
             off(BydOutputSettings::carPlayCalls, BydOutputSettings::setCarPlayCalls)
@@ -348,6 +356,12 @@ object CarPlaySettingsPolicy {
                 BydOutputSettings.setOemClusterHold(context, BydOemClusterHold.OFF)
             }
         }
+        // Manual parked video (DiPlay #562): the driver's word replaces the gear on any profile.
+        com.shilapi.xcertplay.hud.ManualParkedVideo.enabled = values.manualParkedVideo
+        if (values.manualParkedVideo && !BydOutputSettings.videoWhileParked(context)) {
+            BydOutputSettings.setVideoWhileParked(context, true)
+        }
+        BoardMfi.select(context, values.useBoardMfi, values.boardMfiPath)
         // Replace only a default label, so a name the driver typed in the CarPlay menu stays.
         if (AirPlayPersistence.loadOemLabel(context) in vehicle.replaceableOemLabels) {
             AirPlayPersistence.saveOemLabel(context, vehicle.oemLabel)

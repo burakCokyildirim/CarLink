@@ -151,7 +151,8 @@ object BydOutputSettings {
         prefs(context).edit().putBoolean(KEY_CLUSTER_SONG_ON_CHANGE, enabled).apply()
 
     fun videoWhileParkedActive(context: Context): Boolean =
-        videoWhileParked(context) && supportedInSelectedMode(context) { it.gearSupported }
+        videoWhileParked(context) &&
+            (ManualParkedVideo.enabled || supportedInSelectedMode(context) { it.gearSupported }) // CarLink: #562 manual parked
 
     /**
      * Use addresses saved by the legacy head-unit probe. Existing installations with a saved probe

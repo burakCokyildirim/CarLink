@@ -305,3 +305,15 @@ gets them; the app manifest adds only `HomeActivity` and CarLink's UI entries.
 - DiAuto's `CarKeyReceiver`, `RemoteControlReceiver` and `MediaButtonReceiver` ship disabled.
   `connection/DeviceEnvironment` enables them only while Android Auto is engaged: `CarKeyReceiver` aborts
   every ordered key broadcast and would otherwise take the steering-wheel keys from CarPlay.
+
+## TBox fork: manual parked video and the board MFi chip
+
+| Where | Hook | Why |
+| --- | --- | --- |
+| `shared/.../hud/ManualParkedVideo.kt` (new) | `enabled` (set by `CarPlaySettingsPolicy.apply`), `parked(context)`: true unless a fresh location fix moves faster than 2.8 m/s | DiPlay #562: a screen that cannot read the gear (an AI box such as a Carlinkit TBox, a tablet) never offered iOS 27 video in car. |
+| `shared/.../hud/BydOutputSettings.kt` (`videoWhileParkedActive`, `// CarLink: #562 manual parked`) | Active also when `ManualParkedVideo.enabled`, without the BYD gear probe | Offers `videoPlayback` in `/info` and SETUP on any vehicle profile once the driver opts in. |
+| `common/.../CarPlayVideo.kt` (`readParked`, `// CarLink: #562`) | Reads `ManualParkedVideo.parked` instead of the BYD gear while manual | The gate keeps polling, so movement closes the car's player as leaving P does. |
+
+CarLink side: `UnifiedSettings.manualParkedVideo`, `useBoardMfi`, `boardMfiPath`; Settings › Car › AI box;
+`connection/BoardMfi.kt` finds the chip on a readable `/dev/i2c-N` (0x10/0x11) in the background and
+sets DiPlay's MFi target to `I2C` once found (the offline identity stays the fallback until then).

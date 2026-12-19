@@ -294,6 +294,25 @@ private fun LazyListScope.carPage(ui: SettingsUi, actions: SettingsActions, open
         }
     }
     if (ui.isByd) item("battery") { BatteryGroup(ui, actions, openSheet) }
+    item("ai_box") { AiBoxGroup(u, actions) }
+}
+
+/** Fork: parked video without a gear (DiPlay #562) and the board's MFi chip, for an AI box such as a TBox. */
+@Composable
+private fun AiBoxGroup(u: com.carlink.core.settings.UnifiedSettings, actions: SettingsActions) {
+    SettingsGroup(stringResource(R.string.carlink_settings_group_ai_box)) {
+        SwitchRow(stringResource(R.string.carlink_settings_manual_parked_video), u.manualParkedVideo,
+            { on -> actions.update { it.copy(manualParkedVideo = on) } },
+            description = stringResource(R.string.carlink_settings_manual_parked_video_detail))
+        GroupDivider()
+        SwitchRow(stringResource(R.string.carlink_settings_board_mfi), u.useBoardMfi,
+            { on -> actions.update { it.copy(useBoardMfi = on, boardMfiPath = if (on) it.boardMfiPath else "") } },
+            description = when {
+                !u.useBoardMfi -> stringResource(R.string.carlink_settings_board_mfi_off)
+                u.boardMfiPath.isBlank() -> stringResource(R.string.carlink_settings_board_mfi_searching)
+                else -> stringResource(R.string.carlink_settings_board_mfi_found, u.boardMfiPath)
+            })
+    }
 }
 
 /** Share battery (issue #115): CarPlay's battery and Android Auto's EV routing in Google Maps, BYD only. */

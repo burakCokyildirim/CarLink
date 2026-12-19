@@ -185,6 +185,13 @@
 
     <!-- Navigation -->
     <string name="carlink_settings_group_location">Location</string>
+    <string name="carlink_settings_group_ai_box">AI box</string>
+    <string name="carlink_settings_manual_parked_video">Video while parked (manual)</string>
+    <string name="carlink_settings_manual_parked_video_detail">For screens that cannot read the gear, such as an AI box. iPhone video apps play on this screen as if the car were in P. Turn it off before driving: video also stops on its own when this device\'s location shows the car moving.</string>
+    <string name="carlink_settings_board_mfi">Use this device\'s MFi chip</string>
+    <string name="carlink_settings_board_mfi_searching">Searching the I2C buses; the next connection uses the chip once it is found.</string>
+    <string name="carlink_settings_board_mfi_found">Signs CarPlay with the chip on %1$s.</string>
+    <string name="carlink_settings_board_mfi_off">CarPlay signs with the built-in identity.</string>
     <string name="carlink_settings_location">Send car location</string>
     <string name="carlink_settings_location_detail">Share the car’s GPS with the phone for steadier directions</string>
     <string name="carlink_settings_byd">Directions on HUD and dashboard</string>
