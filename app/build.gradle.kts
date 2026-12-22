@@ -145,10 +145,10 @@ android {
         buildConfig = true
     }
 
-    // CarLink ships in English only, including the engines' own screens (they carry 20
-    // translations). Remove this filter and extend xml/locales_config.xml to bring them back.
+    // This fork ships English and Turkish, following the system language (the engines' own screens
+    // carry 20 translations). A new language also goes into xml/locales_config.xml.
     androidResources {
-        localeFilters += listOf("en")
+        localeFilters += listOf("en", "tr")
         // Engine assets only the engines' own screens load, which CarLink never opens:
         // DiPlayActivity's test tone and backup pages, DiAuto's map picker (MapPickerFragment).
         // Matched by name; the files stay in vendor/.
@@ -172,7 +172,7 @@ android {
                 // Bouncy Castle's Picnic (post-quantum signature) tables, 1.2 MB: neither engine
                 // uses Picnic, and only Picnic's own classes read them.
                 "org/bouncycastle/pqc/crypto/picnic/*.properties",
-                // Its German certificate-path messages (CarLink ships English only).
+                // Its German certificate-path messages (CarLink ships English and Turkish).
                 "org/bouncycastle/x509/CertPathReviewerMessages_de.properties",
                 // kotlinx-coroutines' debug-agent probes; only read by an attached debug agent.
                 "DebugProbesKt.bin",

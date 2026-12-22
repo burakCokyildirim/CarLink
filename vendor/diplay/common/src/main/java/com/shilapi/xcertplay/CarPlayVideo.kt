@@ -104,7 +104,7 @@ internal object CarPlayVideo : CarPlayVideoListener {
     }
 
     override fun readParked(): Boolean? = appContext?.let {
-        if (com.shilapi.xcertplay.hud.ManualParkedVideo.enabled) com.shilapi.xcertplay.hud.ManualParkedVideo.parked(it) // CarLink: #562
+        if (com.shilapi.xcertplay.hud.ManualParkedVideo.offered) com.shilapi.xcertplay.hud.ManualParkedVideo.allowed() // CarLink: #562
         else BydNavigationOutputs.parked(it)
     }
 

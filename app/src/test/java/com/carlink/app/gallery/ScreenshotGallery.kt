@@ -68,6 +68,11 @@ private val lowEndEntries = setOf("home/ready-no-phone", "home/ready-phone", "ho
     // The Car page with and without the BYD-only Battery group (#115).
     "settings/navigation-battery", "settings/car-brand")
 
+private val tboxEntries = setOf("home/ready-two-iphones", "home/ready-no-phone", "home/bluetooth-off", "home/connecting-steps",
+    "home/connected-carplay", "home/failed-iphone-not-joined", "home/sheet-phones", "home/sheet-network", "settings/root",
+    "settings/navigation-battery", "settings/display", "settings/sound", "settings/general", "diagnostics/idle", "setup/hello",
+    "setup/allow", "about/main", "home/dialog-wifi-password", "home/dialog-forget-repair")
+
 val galleryConfigs = listOf(
     // The user's Redmi Pad Pro: 2560×1600px at 281dpi, about 1460×914dp in landscape (HANDHELD).
     GalleryConfig("tablet", UiProfile.HANDHELD, "w1463dp-h914dp-land-280dpi",
@@ -90,6 +95,9 @@ val galleryConfigs = listOf(
     GalleryConfig("headunit-1024x600", UiProfile.CAR, "w1024dp-h600dp-land-mdpi", entries = lowEndEntries),
     GalleryConfig("headunit-1024x600-lite", UiProfile.CAR, "w1024dp-h600dp-land-mdpi", lite = true,
         themes = listOf(ThemeMode.DARK, ThemeMode.LIGHT), entries = lowEndEntries),
+    // The fork's Tbox Ambient: 1200×720px at 238dpi (a 1350×810dp car canvas), in both languages.
+    GalleryConfig("tbox-tr", UiProfile.CAR, "tr-rTR-w807dp-h484dp-land-238dpi", themes = listOf(ThemeMode.DARK, ThemeMode.LIGHT), entries = tboxEntries),
+    GalleryConfig("tbox-en", UiProfile.CAR, "en-rUS-w807dp-h484dp-land-238dpi", entries = setOf("home/ready-two-iphones")),
     // An ultrawide 1920×720px head unit: a 2160×810dp car canvas.
     GalleryConfig("headunit-ultrawide", UiProfile.CAR, "w1920dp-h720dp-land-mdpi", entries = setOf("home/ready-phone",
         "home/connecting-steps", "home/failed-car-hotspot-off", "home/connected-carplay")),

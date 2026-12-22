@@ -273,6 +273,12 @@
     <string name="carlink_home_another_phone">Another phone</string>
     <string name="carlink_home_kind_android_short">Android</string>
     <string name="carlink_home_last_used">last used</string>
+    <string name="carlink_home_video">Video</string>
+    <string name="carlink_home_video_on">On</string>
+    <string name="carlink_home_video_off">Off</string>
+    <string name="carlink_home_phone_here">Bluetooth connected</string>
+    <string name="carlink_home_phone_first">connects first</string>
+    <string name="carlink_home_phone_first_a11y">Connect %1$s first</string>
     <string name="carlink_home_add_phone_hint">Pair it in the phone’s Bluetooth</string>
     <string name="carlink_home_add_phone_module_hint">Pair it in the stereo’s own Bluetooth</string>
     <string name="carlink_home_auto_title">Connect automatically</string>

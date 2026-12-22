@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.carlink.app.ui.premium.AlertDialog
 import com.carlink.app.R
 import com.carlink.app.ui.components.engineName
 import com.carlink.app.ui.components.isolate
@@ -118,6 +118,7 @@ internal fun PhonesSheet(ui: HomeUi, actions: HomeActions, onDismiss: () -> Unit
                                 if (current) colors.success else if (plugged) scheme.primary else scheme.onSurfaceVariant)
                         }
                         Spacer(Modifier.width(12.dp))
+                        if (phone.kind != PhoneKind.UNKNOWN) PriorityStar(phone, ui, actions, dimens.minTouch)
                         // Delete: forget and unpair this phone (asks first).
                         androidx.compose.material3.IconButton(onClick = { confirmForget = phone }, Modifier.size(dimens.minTouch)) {
                             Icon(painterResource(R.drawable.carlink_ic_delete),

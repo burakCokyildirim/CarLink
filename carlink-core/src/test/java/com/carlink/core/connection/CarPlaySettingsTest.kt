@@ -36,6 +36,8 @@ class CarPlaySettingsTest {
 
     @After fun restoreHooks() {
         CarPlayHostIntegration.vehicleIntegrations = true
+        com.shilapi.xcertplay.hud.ManualParkedVideo.offered = false
+        com.shilapi.xcertplay.hud.ManualParkedVideo.enabled = false
         CarPlaySettingsPolicy.appearance = { CarLinkAppearance.DARK }
     }
 
@@ -109,6 +111,16 @@ class CarPlaySettingsTest {
         CarPlaySettingsPolicy.apply(app, map())
         assertFalse(com.shilapi.xcertplay.hud.ManualParkedVideo.enabled)
         assertFalse(BydOutputSettings.videoWhileParked(app))
+    }
+
+    /** On the AI box video is offered with the switch off too, so switching it on needs no new connection. */
+    @Test fun theBoxOffersVideoWithTheSwitchOff() {
+        org.robolectric.shadows.ShadowBuild.setModel("Bengal for arm64")
+        CarPlaySettingsPolicy.apply(app, map())
+        assertTrue(BydOutputSettings.videoWhileParkedActive(app))
+        assertFalse(com.shilapi.xcertplay.hud.ManualParkedVideo.allowed())
+        com.shilapi.xcertplay.hud.ManualParkedVideo.enabled = true
+        assertTrue(com.shilapi.xcertplay.hud.ManualParkedVideo.allowed())
     }
 
     /** The board chip is DiPlay's I2C target only once its path is known; off goes back to the offline identity. */

@@ -234,7 +234,7 @@ panel from the wheel.
 car turns on**. Some stereos also need CarLink allowed in their own auto-start list.
 
 **Android 4.4 to 7.0, or other languages?** Not supported: CarLink needs Android 7.1 or newer, and
-it is in English only for now.
+this fork is in English and Turkish.
 
 **Something doesn't work.** See [troubleshooting](docs/TROUBLESHOOTING.md) for every message
 Home shows. To report a bug from the stereo itself, tap **Report on GitHub** (on Home when it

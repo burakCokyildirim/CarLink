@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Floating switcher: the round button over CarPlay / Android Auto and the panel it opens. -->
+    <string name="carlink_switcher_bubble">CarLink kontrolleri</string>
+    <string name="carlink_switcher_switch_body">%1$s kapanacak. %2$s başlayacak: %3$s.</string>
+    <string name="carlink_switcher_disconnect_title">%1$s bağlantısı kesilsin mi?</string>
+    <string name="carlink_switcher_disconnect_body">Yol tarifi ve müzik durur. Otomatik bağlantı 10 dakika duraklar.</string>
+    <plurals name="carlink_switcher_phones">
+        <item quantity="one">%d telefon</item>
+        <item quantity="other">%d telefon</item>
+    </plurals>
+    <string name="carlink_switcher_picture_size">Görüntü boyutu</string>
+    <string name="carlink_switcher_stereo_apps">Araç uygulamaları</string>
+    <string name="carlink_switcher_stereo_apps_value">Başlatıcı</string>
+    <string name="carlink_switcher_open">Aç</string>
+    <string name="carlink_switcher_open_carlink">CarLink’i aç</string>
+    <string name="carlink_switcher_reconnecting">Yeniden bağlanıyor</string>
+    <string name="carlink_switcher_step_of">Adım %1$d / %2$d</string>
+    <string name="carlink_switcher_picture_stopped">Görüntü durdu</string>
+    <string name="carlink_switcher_smaller">Daha küçük</string>
+    <string name="carlink_switcher_larger">Daha büyük</string>
+    <string name="carlink_switcher_size_hint">Görüntü hemen değişir. Telefon, %1$s ekranını daha büyük veya küçük çizer.</string>
+    <string name="carlink_switcher_size_pending">Kaydedildi. Bu boyut yeni bağlantı gerektirir; o zamana kadar görüntü aynı kalır.</string>
+    <string name="carlink_switcher_size_reconnect">Yeni boyutla yeniden bağlan</string>
+    <string name="carlink_switcher_size_upright">Dik konumda Android Auto için en büyük boyut: %1$s</string>
+    <string name="carlink_switcher_size_percent">%1$d%%</string>
+    <string name="carlink_switcher_back">Geri</string>
+    <string name="carlink_switcher_plugged_in">Telefon takıldı</string>
+    <string name="carlink_switcher_prompt_body">%1$s · %2$s. %3$s kapanacak.</string>
+    <string name="carlink_switcher_not_now">Şimdi değil</string>
+    <string name="carlink_switcher_phone_fallback">Yeni telefon</string>
+    <string name="carlink_switcher_dimmer">Karartma</string>
+    <string name="carlink_switcher_dimmer_off">Kapalı</string>
+</resources>

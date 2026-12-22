@@ -1,11 +1,11 @@
 package com.carlink.app.ui.settings
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.carlink.app.ui.premium.AlertDialog
 import com.carlink.app.R
 import com.carlink.app.ui.premium.GlassButton
 import com.carlink.app.ui.premium.IonButton

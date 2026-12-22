@@ -1,19 +1,19 @@
 package com.shilapi.xcertplay.hud
 
+import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ManualParkedVideoTest {
-    @Test fun noFreshSpeedKeepsTheDriversWord() = assertTrue(ManualParkedVideo.decide(null))
+    @After fun reset() { ManualParkedVideo.enabled = false }
 
-    @Test fun standingStillOrJitterIsParked() {
-        assertTrue(ManualParkedVideo.decide(0f))
-        assertTrue(ManualParkedVideo.decide(ManualParkedVideo.MOVING_METERS_PER_SECOND - 0.1f))
-    }
-
-    @Test fun movingIsNotParked() {
-        assertFalse(ManualParkedVideo.decide(ManualParkedVideo.MOVING_METERS_PER_SECOND))
-        assertFalse(ManualParkedVideo.decide(20f))
+    /** Only the driver's switch decides, and at once: the gate reads it every second. */
+    @Test fun theSwitchAloneDecides() {
+        assertFalse(ManualParkedVideo.allowed())
+        ManualParkedVideo.enabled = true
+        assertTrue(ManualParkedVideo.allowed())
+        ManualParkedVideo.enabled = false
+        assertFalse(ManualParkedVideo.allowed())
     }
 }

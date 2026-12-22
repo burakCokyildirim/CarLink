@@ -1,0 +1,46 @@
+package com.carlink.core.detect
+
+import android.content.Context
+import android.os.Build
+import com.carlink.core.diagnostics.EventLog
+import com.carlink.core.settings.CarLinkPreferences
+import com.carlink.core.settings.UnifiedSettingsStore
+
+/**
+ * The Carlinkit Tbox Ambient (Android 13, Qualcomm "bengal"), the AI box this fork is for: it has
+ * Apple's MFi chip on its own board and cannot read the car's gear.
+ */
+object TboxAmbient {
+    private const val MODEL = "Bengal for arm64"
+    private const val DEVICE = "bengal_515"
+
+    /** Apple's MFi 2.0 chip answers here (0x10/0x11). */
+    private const val MFI_BUS = "/dev/i2c-0"
+
+    private const val PREFS = "carlink_tbox"
+    private const val KEY_DEFAULTS_APPLIED = "defaults_applied"
+
+    fun isThisDevice(): Boolean = Build.MODEL == MODEL || Build.DEVICE == DEVICE
+
+    /** UnifiedSettingsStore's file and one of the keys it writes at every save. */
+    private const val SETTINGS = "carlink_unified"
+    private const val KEY_SAVED_BEFORE = "manual_parked_video"
+
+    /**
+     * This box's settings on the first start after an install, written once so every later choice of
+     * the driver stays; settings saved by an earlier build stay too. True when they were written now. Main process, before the session layer.
+     */
+    fun applyDefaultsOnce(context: Context): Boolean {
+        if (!isThisDevice()) return false
+        val app = context.applicationContext
+        val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_DEFAULTS_APPLIED, false)) return false
+        prefs.edit().putBoolean(KEY_DEFAULTS_APPLIED, true).apply()
+        if (app.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE).contains(KEY_SAVED_BEFORE)) return false
+        val store = UnifiedSettingsStore(app)
+        store.save(store.load().copy(manualParkedVideo = true, useBoardMfi = true, boardMfiPath = MFI_BUS))
+        CarLinkPreferences(app).startOnBoot = true
+        EventLog.add("CarLink", "Tbox Ambient defaults written")
+        return true
+    }
+}

@@ -22,6 +22,7 @@ object HeadUnitDetector {
      */
     fun looksLikeCarDisplay(context: Context, trustCarMode: Boolean = true): Boolean {
         ScreenType.forcedHandheld?.let { return !it } // the driver's Screen type
+        if (TboxAmbient.isThisDevice()) return true // its modem would make it a phone
         val uiModeType = context.resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK
         if (trustCarMode && uiModeType == Configuration.UI_MODE_TYPE_CAR) return true
         val pm = context.packageManager

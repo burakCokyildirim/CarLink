@@ -1,6 +1,8 @@
 package com.carlink.core.connection
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import com.carlink.core.diagnostics.EventLog
 import com.carlink.core.settings.UnifiedSettingsStore
 import com.shilapi.xcertplay.AirPlayPersistence
@@ -15,7 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * reached over Linux I2C (`/dev/i2c-N`). DiPlay signs with it when its MFi target is
  * [MfiTarget.I2C]; CarLink otherwise always uses the offline identity.
  *
- * [select] runs before every CarPlay start: with no chip path saved it starts one background
+ * [select] runs before every CarPlay start's authentication check (Connection.enginePreflight): with no chip path saved it starts one background
  * [detect] and keeps the offline identity for this session; the next session uses the chip.
  */
 object BoardMfi {
@@ -51,7 +53,11 @@ object BoardMfi {
                 if (found != null) {
                     val store = UnifiedSettingsStore(app)
                     val settings = store.load()
-                    if (settings.useBoardMfi) store.save(settings.copy(boardMfiPath = found))
+                    if (settings.useBoardMfi) {
+                        store.save(settings.copy(boardMfiPath = found))
+                        // A start blocked on the missing offline identity can use the chip now.
+                        Handler(Looper.getMainLooper()).post { Connection.get(app).onSettingsChanged() }
+                    }
                 }
             } finally {
                 detecting.set(false)

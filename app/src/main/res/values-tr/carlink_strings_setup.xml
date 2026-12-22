@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First-time setup (ui/setup): Hello, device, phone, find your phone, pair, connect, done. -->
+<resources>
+    <string name="carlink_setup_title">Kurulum</string>
+    <string name="carlink_setup_skip_home">Ana ekrana geç</string>
+    <string name="carlink_setup_close">Ana ekrana geç</string>
+    <string name="carlink_setup_back">Geri</string>
+    <string name="carlink_setup_continue">Devam</string>
+    <string name="carlink_setup_step_of">Adım %1$d / %2$d</string>
+    <string name="carlink_setup_step_done">Tamam</string>
+    <string name="carlink_setup_chapter_device">Cihazınız</string>
+    <string name="carlink_setup_chapter_phone">Telefonunuz</string>
+    <string name="carlink_setup_chapter_connect">Bağlantı</string>
+    <string name="carlink_setup_chapter_done">Tamam</string>
+    <string name="carlink_setup_badge">%1$s · %2$s</string>
+
+    <!-- 1 Hello -->
+    <string name="carlink_setup_welcome_eyebrow">CARLINK</string>
+    <string name="carlink_setup_welcome_title">Telefonunuz bu ekranda.</string>
+    <string name="carlink_setup_welcome_body">CarLink, iPhone için CarPlay’i, Android telefon için Android Auto’yu gösterir. Kurulum yaklaşık iki dakika sürer. İstediğiniz an bırakabilirsiniz.</string>
+    <string name="carlink_setup_welcome_start">Başla</string>
+    <string name="carlink_setup_welcome_time">Yaklaşık 2 dakika</string>
+
+    <!-- 2 Device -->
+    <string name="carlink_setup_device_eyebrow">1 · CİHAZINIZ</string>
+    <string name="carlink_setup_device_title">Bu ekran nerede?</string>
+    <string name="carlink_setup_device_body">Birini seçin. Marka isteğe bağlıdır, yalnızca ekranınızı adlandırır.</string>
+    <string name="carlink_setup_device_car">Araç</string>
+    <string name="carlink_setup_device_two_wheeler">Motosiklet</string>
+    <string name="carlink_setup_device_tablet">Tablet</string>
+    <string name="carlink_setup_device_mobile">Telefon</string>
+    <string name="carlink_setup_brand_label">MARKA (İSTEĞE BAĞLI)</string>
+    <string name="carlink_setup_brand_detected">Algılanan: %1$s</string>
+    <string name="carlink_setup_brand_skip">Markayı atla</string>
+    <string name="carlink_setup_device_note">Bunu sonra Ayarlar &gt; Araç bölümünden değiştirebilirsiniz.</string>
+    <string name="carlink_setup_device_note_two_wheeler">Kurulumu park hâlindeyken yapın. Telefonunuz cebinizde kalabilir.</string>
+
+    <!-- 3 Phone -->
+    <string name="carlink_setup_phone_eyebrow">2 · TELEFONUNUZ</string>
+    <string name="carlink_setup_phone_title">Hangi telefonu bağlayacaksınız?</string>
+    <string name="carlink_setup_phone_title_mobile">Buna hangi telefonu bağlayacaksınız?</string>
+    <string name="carlink_setup_phone_body">Size uygun adımları gösterelim. Emin değil misiniz? Takın, biz anlarız.</string>
+    <string name="carlink_setup_phone_iphone">iPhone</string>
+    <string name="carlink_setup_phone_iphone_detail">Apple CarPlay açılır</string>
+    <string name="carlink_setup_phone_android">Android telefon</string>
+    <string name="carlink_setup_phone_android_detail">Android Auto açılır</string>
+    <string name="carlink_setup_phone_not_sure">Emin değilim</string>
+
+    <!-- 4 Find your phone -->
+    <string name="carlink_setup_connect_eyebrow">3 · BAĞLANTI</string>
+    <string name="carlink_setup_allow_title">CarLink telefonunuzu bulsun</string>
+    <string name="carlink_setup_allow_body">Android birkaç kez izin isteyecek. Hepsi telefonunuzu bulup bağlamak için.</string>
+    <string name="carlink_setup_allow_note">Mikrofon ve bildirim izinleri ilk bağlantıdan sonra istenir.</string>
+    <string name="carlink_setup_allow">İzin ver</string>
+    <string name="carlink_setup_allow_again">Tekrar izin ver</string>
+    <string name="carlink_setup_cable_instead">Kabloyla bağlan</string>
+    <string name="carlink_setup_permission_allowed">İzin verildi</string>
+    <string name="carlink_setup_permission_allow">İzin ver</string>
+    <string name="carlink_setup_perm_bluetooth">Bluetooth</string>
+    <string name="carlink_setup_perm_bluetooth_detail">iPhone’unuzu bulur ve kablosuz bağlantı için uyandırır</string>
+    <string name="carlink_setup_perm_bluetooth_detail_phone">Telefonunuzu bulur ve kablosuz bağlantı için uyandırır</string>
+    <string name="carlink_setup_perm_wifi">Yakındaki Wi-Fi cihazları</string>
+    <string name="carlink_setup_perm_wifi_detail">Özel Wi-Fi bağlantısını kurar</string>
+    <string name="carlink_setup_perm_location">Konum</string>
+    <string name="carlink_setup_perm_location_detail">Android, Wi-Fi Direct için bunu şart koşar</string>
+    <string name="carlink_setup_perm_local_network">Yerel ağ</string>
+    <string name="carlink_setup_perm_local_network_detail">Kablosuz CarPlay iPhone’unuza ulaşabilsin</string>
+    <string name="carlink_setup_perm_local_network_detail_phone">Kablosuz Android Auto telefonunuza ulaşabilsin</string>
+    <string name="carlink_setup_denied_bluetooth">Bluetooth olmadan CarLink telefonunuzu göremez.</string>
+    <string name="carlink_setup_denied_wifi">Yakındaki Wi-Fi cihazları izni olmadan CarLink, Wi-Fi bağlantısını kuramaz.</string>
+    <string name="carlink_setup_denied_location">Konum olmadan Android, Wi-Fi Direct’e izin vermez.</string>
+    <string name="carlink_setup_denied_local_network">Yerel ağ olmadan CarLink telefonunuza ulaşamaz.</string>
+    <string name="carlink_setup_blocked_title">CarLink için eksik izin: %1$s</string>
+    <string name="carlink_setup_blocked_body">Android tekrar sormayacak. Ayarları açıp izin verin veya telefonunuzu kabloyla bağlayın.</string>
+    <string name="carlink_setup_blocked_card">CarLink için kapalı: %1$s</string>
+    <string name="carlink_setup_blocked_open">Android ayarlarını aç</string>
+
+    <!-- Later: finish up -->
+    <string name="carlink_setup_perm_microphone">Mikrofon</string>
+    <string name="carlink_setup_perm_microphone_detail">Siri, Asistan ve aramalar</string>
+    <string name="carlink_setup_perm_notifications">Bildirimler</string>
+    <string name="carlink_setup_perm_notifications_detail">CarLink’in bağlı olduğunu gösterir</string>
+    <string name="carlink_setup_perm_battery">Arka planda çalışma</string>
+    <string name="carlink_setup_perm_battery_detail">Ekran uykudayken bağlantıyı korur</string>
+    <string name="carlink_setup_perm_overlay">Diğer uygulamaların üzerinde göster</string>
+    <string name="carlink_setup_perm_overlay_detail">Telefonunuz bağlanınca CarLink kendiliğinden açılsın.</string>
+    <string name="carlink_setup_perm_vpn">CarPlay kablo bağlantısına izin ver</string>
+    <string name="carlink_setup_perm_vpn_detail">CarPlay, USB kablosu üzerinden bu ekrandaki yerel bir bağlantıyla çalışır. İnternete hiçbir şey gönderilmez. Android bir kez sorar.</string>
+    <string name="carlink_setup_not_now">Şimdi değil</string>
+    <string name="carlink_setup_vpn_note">iPhone taktığınız için şimdi soruluyor.</string>
+
+    <!-- 5 Pair -->
+    <string name="carlink_setup_pair_eyebrow">3 · BAĞLANTI</string>
+    <string name="carlink_setup_pair_waiting_title_iphone">iPhone’unuzda Bluetooth’u açıp şu ada dokunun: %1$s</string>
+    <string name="carlink_setup_pair_waiting_title">Telefonunuzda Bluetooth’u açıp şu ada dokunun: %1$s</string>
+    <string name="carlink_setup_pair_waiting_title_unnamed">Telefonunuzda Bluetooth’u açıp bu ekranın adına dokunun</string>
+    <string name="carlink_setup_pair_waiting_title_mobile">Telefonunuzda Bluetooth’u açıp bu telefonun adına dokunun</string>
+    <string name="carlink_setup_pair_waiting_body">Bu ekranı açık tutun. Kod çıkarsa eşleştiğini kontrol edip Eşle’ye dokunun.</string>
+    <string name="carlink_setup_pair_waiting_status_iphone">iPhone’unuz bekleniyor</string>
+    <string name="carlink_setup_pair_waiting_status">Telefonunuz bekleniyor</string>
+    <string name="carlink_setup_pair_none_status">Henüz telefon bulunamadı</string>
+    <string name="carlink_setup_pair_none_body">Bu ekranı açık tutun. Bluetooth’un açık, telefonun kilitsiz olduğunu kontrol edin.</string>
+    <string name="carlink_setup_pair_pairing_title">Eşleştiriliyor: %1$s…</string>
+    <string name="carlink_setup_pair_pairing_title_unnamed">Telefonunuz eşleştiriliyor…</string>
+    <string name="carlink_setup_pair_pairing_body">Kodu hem telefonda hem bu ekranda onaylayın.</string>
+    <string name="carlink_setup_pair_bt_off_title">Bluetooth’u açın</string>
+    <string name="carlink_setup_pair_bt_off_body">Telefonlar bu ekranı Bluetooth ile bulur.</string>
+    <string name="carlink_setup_pair_bt_on">Bluetooth’u aç</string>
+    <string name="carlink_setup_pair_cable">Kabloyla bağlan</string>
+    <string name="carlink_setup_pair_skip">Şimdilik atla</string>
+    <string name="carlink_setup_pair_other">Başka telefon kullan</string>
+    <string name="carlink_setup_pair_external_bt">Bu araç ekranında kablosuz bağlantı henüz yok. Telefonunuzu USB kablosuyla bağlayın.</string>
+    <string name="carlink_setup_pair_wireless">Bluetooth ile eşleştir</string>
+    <string name="carlink_setup_pair_cable_title">Telefonunuzu bu ekrana takın</string>
+    <string name="carlink_setup_pair_cable_body">Telefonun şarj kablosunu bu ekranın USB girişine takın. Telefonun kilidini açın; CarLink kendiliğinden başlar.</string>
+    <string name="carlink_setup_pair_cable_prompts">Taktığınızda Android, CarLink için bir kez izin ister. “CarLink’i her zaman aç” seçeneğini işaretleyin. iPhone ise bu ekrana güvenmenizi ister; Güven’e dokunun.</string>
+    <string name="carlink_setup_pair_cable_waiting">Kabloyla telefon bekleniyor…</string>
+    <string name="carlink_setup_pair_name_label">Bu ekranın Bluetooth adı</string>
+    <string name="carlink_setup_pair_name_unknown">Görmek için Bluetooth’u açın</string>
+    <string name="carlink_setup_pair_visible">Telefonlara görünür</string>
+    <string name="carlink_setup_pair_not_visible">Yeni telefonlara henüz görünmüyor</string>
+    <string name="carlink_setup_pair_make_visible">Görünür yap</string>
+    <string name="carlink_setup_pair_known">Daha önce eşleştirilen</string>
+    <string name="carlink_setup_pair_connect_known">Bağlan: %1$s</string>
+    <string name="carlink_setup_pair_found_iphone">iPhone bulundu → CarPlay</string>
+    <string name="carlink_setup_pair_found_android">Android telefon bulundu → Android Auto</string>
+    <string name="carlink_setup_pair_found">Telefon bulundu</string>
+    <string name="carlink_setup_pair_kind_title">%1$s eşleştirildi</string>
+    <string name="carlink_setup_pair_kind_body">iPhone mu, Android telefon mu?</string>
+
+    <!-- ZLink (a vendor projection app is on) -->
+    <string name="carlink_setup_other_eyebrow">EŞLEŞTİRMEDEN ÖNCE</string>
+    <string name="carlink_setup_other_app_title">Önce %1$s uygulamasını kapatın</string>
+    <string name="carlink_setup_other_app_body">%1$s açık ve telefonu CarLink’ten önce alıyor. Uygulama bilgisinden kapatıp geri dönün.</string>
+    <string name="carlink_setup_other_app_card">%1$s etkin</string>
+    <string name="carlink_setup_other_app_card_detail">Bir telefonda iki yansıtma uygulaması birbirini engeller.</string>
+    <string name="carlink_setup_other_app_action">%1$s ayarlarını aç</string>
+    <string name="carlink_setup_other_app_anyway">Yine de devam et</string>
+
+    <!-- 6 Connecting -->
+    <string name="carlink_setup_pair_accept_iphone">iPhone’unuzda “CarPlay’i Kullan” isteğini kabul edin</string>
+    <string name="carlink_setup_pair_accept_iphone_body">%1$s kilitli olmasın. İlk bağlantı 30 saniyeyi bulabilir.</string>
+    <string name="carlink_setup_pair_accept_android">Telefonunuzda Android Auto’yu kabul edin</string>
+    <string name="carlink_setup_pair_accept_android_body">%1$s kilitli olmasın. İlk bağlantı 30 saniyeyi bulabilir.</string>
+    <string name="carlink_setup_row_paired">Eşleştirildi</string>
+    <string name="carlink_setup_row_link">Bağlantı kuruldu</string>
+    <string name="carlink_setup_row_link_wireless">Kablosuz</string>
+    <string name="carlink_setup_row_link_cable">USB kablosu</string>
+    <string name="carlink_setup_row_now">Şimdi</string>
+    <string name="carlink_setup_row_next">Sırada</string>
+    <string name="carlink_setup_row_picture">İlk görüntü</string>
+    <string name="carlink_setup_row_picture_detail">%1$s kendiliğinden başlar</string>
+    <string name="carlink_setup_pair_failed_title">Bağlanılamadı</string>
+    <string name="carlink_setup_pair_failed_body">Telefon yanıt vermedi. Kilidini açıp tekrar deneyin.</string>
+    <string name="carlink_setup_pair_connected_title">%1$s bağlandı</string>
+    <string name="carlink_setup_pair_connected_body">%1$s çalışıyor. Bir dahaki sefere kendiliğinden başlar.</string>
+
+    <!-- 7 Done -->
+    <string name="carlink_setup_done_eyebrow">4 · TAMAM</string>
+    <string name="carlink_setup_done_title">%1$s bağlandı</string>
+    <string name="carlink_setup_done_body">%1$s bu ekranda. Bir dahaki sefere araca binin, kendiliğinden bağlanır.</string>
+    <string name="carlink_setup_done_label">KALANLARI İSTEDİĞİNİZ ZAMAN TAMAMLAYIN</string>
+    <string name="carlink_setup_done_open">%1$s ekranını aç</string>
+    <string name="carlink_setup_done_action">Ana ekrana git</string>
+    <string name="carlink_setup_size_title">Boyut</string>
+    <string name="carlink_setup_size_body">Görüntü çok küçük veya büyükse buradan değiştirin.</string>
+
+    <!-- Finish setup (opened from Home's card) -->
+    <string name="carlink_setup_finish_eyebrow">KURULUMU TAMAMLA</string>
+    <string name="carlink_setup_finish_title">Kurulumu tamamla</string>
+    <string name="carlink_setup_finish_body">Bunlar bekleyebilir ama her biri CarLink’i daha akıcı yapar. Her biri tek dokunuş.</string>
+    <string name="carlink_setup_finish_card">Kurulumu tamamla (%1$d)</string>
+    <string name="carlink_setup_finish_card_detail">Atladığınız izinleri verin</string>
+</resources>

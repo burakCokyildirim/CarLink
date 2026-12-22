@@ -209,7 +209,7 @@ fun Eyebrow(text: String, modifier: Modifier = Modifier, color: Color = CarLinkT
     if (com.carlink.app.ui.flow.LocalFlow.current) {
         return Text(text, modifier, style = com.carlink.app.ui.flow.flowText(com.carlink.app.ui.flow.flowSizes.label), color = color, maxLines = 1)
     }
-    Text(text.uppercase(Locale.ROOT), modifier, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1)
+    Text(text.uppercase(Locale.getDefault()), modifier, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1)
 }
 
 /**
@@ -240,7 +240,7 @@ fun TellTale(text: String, color: Color, modifier: Modifier = Modifier, pill: Bo
             drawCircle(color)
         })
         Spacer(Modifier.width(if (car) 14.dp else 10.dp))
-        Text(text.uppercase(Locale.ROOT), style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1)
+        Text(text.uppercase(Locale.getDefault()), style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1)
     }
 }
 

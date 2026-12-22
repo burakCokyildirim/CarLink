@@ -339,12 +339,14 @@ object CarPlaySettingsPolicy {
         CarPlayHostIntegration.vehicleIntegrations = vehicle.integrations
         BydOutputSettings.setEnabled(context, vehicle.navigationOutput)
         if (!vehicle.forceBydExtrasOff) applyBattery(context, vehicle.shareBattery, vehicle.chargingPlugs)
+        // Offered on the AI box with the switch off too: the switch then works without a new connection.
+        val videoOffered = values.manualParkedVideo || com.carlink.core.detect.TboxAmbient.isThisDevice()
         if (vehicle.forceBydExtrasOff) {
             // Written only when on: several of DiPlay's setters commit synchronously.
             fun off(isOn: (Context) -> Boolean, set: (Context, Boolean) -> Unit) { if (isOn(context)) set(context, false) }
             off(BydOutputSettings::batteryToIphone, BydOutputSettings::setBatteryToIphone)
             off(BydOutputSettings::wheelSpeedToIphone, BydOutputSettings::setWheelSpeedToIphone)
-            if (!values.manualParkedVideo) off(BydOutputSettings::videoWhileParked, BydOutputSettings::setVideoWhileParked)
+            if (!videoOffered) off(BydOutputSettings::videoWhileParked, BydOutputSettings::setVideoWhileParked)
             off(BydOutputSettings::clusterSong, BydOutputSettings::setClusterSong)
             off(BydOutputSettings::hudSong, BydOutputSettings::setHudSong)
             off(BydOutputSettings::carPlayCalls, BydOutputSettings::setCarPlayCalls)
@@ -357,8 +359,9 @@ object CarPlaySettingsPolicy {
             }
         }
         // Manual parked video (DiPlay #562): the driver's word replaces the gear on any profile.
+        com.shilapi.xcertplay.hud.ManualParkedVideo.offered = videoOffered
         com.shilapi.xcertplay.hud.ManualParkedVideo.enabled = values.manualParkedVideo
-        if (values.manualParkedVideo && !BydOutputSettings.videoWhileParked(context)) {
+        if (videoOffered && !BydOutputSettings.videoWhileParked(context)) {
             BydOutputSettings.setVideoWhileParked(context, true)
         }
         BoardMfi.select(context, values.useBoardMfi, values.boardMfiPath)

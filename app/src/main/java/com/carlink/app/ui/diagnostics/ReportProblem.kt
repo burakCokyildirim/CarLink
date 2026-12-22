@@ -239,7 +239,7 @@ private fun Note(@DrawableRes icon: Int, text: String) {
 private fun ColumnScope.Included(report: GitHubIssueReport.Report) {
     val scheme = MaterialTheme.colorScheme
     val tertiary = CarLinkTokens.colors.onSurfaceTertiary
-    Text(stringResource(R.string.carlink_report_included).uppercase(), style = MaterialTheme.typography.labelSmall, color = tertiary)
+    Text(stringResource(R.string.carlink_report_included).uppercase(java.util.Locale.getDefault()), style = MaterialTheme.typography.labelSmall, color = tertiary)
     Spacer(Modifier.height(8.dp))
     val labels = listOf(
         "title" to R.string.carlink_report_field_title, "version" to R.string.carlink_report_field_version,

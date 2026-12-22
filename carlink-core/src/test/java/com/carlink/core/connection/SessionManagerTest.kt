@@ -105,6 +105,7 @@ class SessionManagerTest {
         override fun rememberWorkingPath(engine: Engine, phoneAddress: String, path: WirelessPath) { remembered += phoneAddress to path }
         override fun rememberPhone(phoneAddress: String, kind: PhoneKind?, name: String?) { rememberedKinds += phoneAddress to kind }
         var connected: List<PhoneOption> = emptyList()
+        override var priorityPhone: String? = null
         var moduleWait: Long? = null
         var serials: (Intent?) -> String? = { null }
         override fun usbSerial(attach: Intent?) = serials(attach)
@@ -1752,5 +1753,135 @@ class SessionManagerTest {
         carPlay.completeStop(); idle()
         assertEquals(2, starts.size)
         assertTrue(carPlay.plan?.usbAttach === back)
+    }
+
+    // --- The priority phone and the second try ---------------------------------------------------
+
+    private val mine = PhoneOption("AA:01", "Mine", PhoneKind.IPHONE, present = false)
+    private val hers = PhoneOption("AA:02", "Hers", PhoneKind.IPHONE, present = false)
+    private fun SessionManager.phone() = when (val s = state.value) {
+        is SessionState.Active -> s.request.phoneAddress
+        is SessionState.Failed -> s.request.phoneAddress
+        else -> null
+    }
+
+    @Test fun homeStartsThePriorityPhoneAndTriesTheOtherOnceWhenItIsSilent() {
+        env.priorityPhone = "AA:01"
+        val m = manager()
+        m.onHomeShown(listOf(mine, hers), "AA:02"); idle()
+        assertEquals("AA:01", m.phone())
+        advance(21_000)
+        assertEquals("AA:02", m.phone())
+        advance(300_000)
+        assertTrue("the first phone is not tried again", applied.dropWhile { it.phoneAddress == "AA:01" }.all { it.phoneAddress == "AA:02" })
+        assertEquals("AA:02", m.phone())
+    }
+
+    @Test fun aPhoneThatAnsweredIsNotGivenUpForTheOther() {
+        env.priorityPhone = "AA:01"
+        val m = manager()
+        m.onHomeShown(listOf(mine, hers), "AA:02"); idle()
+        carPlay.emit(AdapterEvent.Progress(2, 4, ProgressStage.HANDSHAKE)); idle()
+        advance(40_000)
+        assertEquals("AA:01", m.phone())
+    }
+
+    @Test fun theDriversTapIsNeverReplacedByTheOtherPhone() {
+        env.priorityPhone = "AA:01"
+        val m = manager()
+        m.onHomeShown(listOf(mine, hers), "AA:02"); idle()
+        m.connect("AA:01", PhoneKind.IPHONE, "Mine"); idle()
+        m.retry(); idle()
+        advance(300_000)
+        assertTrue(applied.none { it.phoneAddress == "AA:02" })
+    }
+
+    @Test fun aTapOnThePhoneAlreadyBeingTriedKeepsIt() {
+        env.priorityPhone = "AA:01"
+        val m = manager()
+        m.onHomeShown(listOf(mine, hers), "AA:02"); idle()
+        m.connect("AA:01", PhoneKind.IPHONE, "Mine"); idle()
+        advance(300_000)
+        assertTrue(applied.none { it.phoneAddress == "AA:02" })
+    }
+
+    @Test fun thePriorityPhoneArrivingTakesOverAnUnansweredAutomaticStart() {
+        env.priorityPhone = "AA:01"
+        val m = manager()
+        m.onBluetoothPhone("AA:02", PhoneKind.IPHONE, "Hers"); idle()
+        m.onBluetoothPhone("AA:01", PhoneKind.IPHONE, "Mine"); idle()
+        assertEquals("AA:01", m.phone())
+        assertEquals(null, m.pendingSwitch.value)
+    }
+
+    @Test fun aPhoneThatArrivesReplacesAnAutomaticStartOfOneThatIsNotThere() {
+        env.priorityPhone = "AA:01"
+        val m = manager()
+        m.onHomeShown(listOf(mine, hers), "AA:01"); idle()
+        m.onBluetoothPhone("AA:02", PhoneKind.IPHONE, "Hers"); idle()
+        assertEquals("AA:02", m.phone())
+    }
+
+    @Test fun aRunningSessionIsNeverCutByThePriorityPhone() {
+        env.priorityPhone = "AA:01"
+        val m = manager()
+        m.onBluetoothPhone("AA:02", PhoneKind.IPHONE, "Hers"); idle()
+        carPlay.emit(AdapterEvent.Connected); idle()
+        m.onBluetoothPhone("AA:01", PhoneKind.IPHONE, "Mine"); idle()
+        assertEquals("AA:02", m.phone())
+        assertEquals("AA:01", m.pendingSwitch.value?.phoneAddress)
+    }
+
+    @Test fun thePriorityPhoneInReachWinsWhenTheOtherOneConnects() {
+        env.priorityPhone = "AA:01"
+        env.connected = listOf(mine.copy(present = true))
+        val m = manager()
+        m.onBluetoothPhone("AA:02", PhoneKind.IPHONE, "Hers"); idle()
+        assertEquals("AA:01", m.phone())
+    }
+
+    @Test fun aSilentPriorityPhoneDoesNotTakeTheSecondPhonesTryBack() {
+        env.priorityPhone = "AA:01"
+        val m = manager()
+        m.onHomeShown(listOf(mine, hers), "AA:02"); idle()
+        advance(21_000)
+        assertEquals("AA:02", m.phone())
+        m.onBluetoothPhone("AA:01", PhoneKind.IPHONE, "Mine"); idle()
+        assertEquals("AA:02", m.phone())
+    }
+
+    @Test fun notNowKeepsTheRunningAttempt() {
+        env.connected = listOf(mine.copy(present = true))
+        val m = manager()
+        m.onBluetoothPhone("AA:01", PhoneKind.IPHONE, "Mine"); idle()
+        m.onBluetoothPhone("AA:02", PhoneKind.IPHONE, "Hers"); idle()
+        assertEquals("AA:02", m.pendingSwitch.value?.phoneAddress)
+        m.declineSwitch(); idle()
+        env.connected = emptyList()
+        m.onBluetoothPhone("AA:02", PhoneKind.IPHONE, "Hers"); idle()
+        assertEquals("AA:01", m.phone())
+    }
+
+    @Test fun aBlockedAutomaticStartCheckedAgainStaysAutomatic() {
+        env.priorityPhone = "AA:01"
+        problems = { _, _ -> listOf(Problem.CARPLAY_AUTH_MISSING) }
+        val m = manager()
+        m.onHomeShown(listOf(mine, hers), "AA:02"); idle()
+        assertTrue(m.state.value is SessionState.Blocked)
+        problems = { _, _ -> emptyList() }
+        m.onSettingsChanged(); idle()
+        assertEquals("AA:01", m.phone())
+        advance(21_000)
+        assertEquals("AA:02", m.phone())
+    }
+
+    @Test fun aPriorityPhoneThatCannotGoWirelessDoesNotReplaceTheArrivingOne() {
+        env.priorityPhone = "AA:09"
+        env.connected = listOf(PhoneOption("AA:09", "Pixel", PhoneKind.ANDROID, present = true), hers.copy(present = true))
+        env.blockedFor = { it == Engine.ANDROID_AUTO }
+        val m = manager()
+        m.onBluetoothPhone("AA:02", PhoneKind.IPHONE, "Hers"); idle()
+        assertTrue(applied.none { it.engine == Engine.ANDROID_AUTO })
+        assertFalse(m.state.value is SessionState.Blocked)
     }
 }

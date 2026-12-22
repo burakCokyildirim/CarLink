@@ -212,10 +212,23 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    private val priorityStore = com.carlink.core.detect.PriorityPhone(app)
+    private val _priorityPhone = MutableStateFlow(priorityStore.address)
+    /** The address of the phone that connects first, or null. */
+    val priorityPhone: StateFlow<String?> = _priorityPhone.asStateFlow()
+
+    /** Home's star: [phone] connects first from now on, or no phone does. */
+    fun setPriority(phone: PairedPhone, on: Boolean) {
+        priorityStore.address = phone.address.takeIf { on }
+        _priorityPhone.value = priorityStore.address
+    }
+
     val home: StateFlow<HomeState> = combine(
         link, phonesRepository.phones, phonesRepository.availability, _connectedSince, _usbKinds,
     ) { link, phones, bluetooth, since, usb ->
-        HomeState(link, phones, bluetooth, defaultPhone(phones), since, usb)
+        HomeState(link, phones, bluetooth, null, since, usb)
+    }.combine(_priorityPhone) { home, priority ->
+        home.copy(defaultPhone = defaultPhone(home.phones, priority))
     }.stateIn(viewModelScope, SharingStarted.Eagerly,
         HomeState(LinkState.Idle, emptyList(), BluetoothAvailability.READY, null, null))
 
@@ -559,6 +572,8 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
         }
         // Read at each navigation prompt, so it applies to a running CarPlay session at once (#83).
         com.shilapi.xcertplay.media.HostAudio.duckMediaForPrompts = next.duckMusicForDirections
+        // The running session's video gate polls it, so the switch works without a new connection.
+        com.shilapi.xcertplay.hud.ManualParkedVideo.enabled = next.manualParkedVideo
         // Engines read their settings at the start of each session (SessionManager writes them).
         refreshNetwork()
         session.onSettingsChanged()
@@ -647,6 +662,7 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
     /** Forgets [phone] and unpairs it; where Android refuses the unpair, its Bluetooth settings open. */
     fun forgetPhone(phone: PairedPhone) {
         if (!phonesRepository.forget(phone.address)) openBluetoothSettings()
+        _priorityPhone.value = priorityStore.address
     }
 
     /**
@@ -661,6 +677,7 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
         if (busy && current.phoneName == phone.name) session.disconnect()
         session.forgetPhone(phone.address)
         phonesRepository.forget(phone.address)
+        _priorityPhone.value = priorityStore.address
         if (!busy) kotlin.concurrent.thread(name = "carlink-repair-p2p") {
             runCatching { com.carlink.core.engine.WifiDirectReset.removeGroup(app) }
         }
@@ -775,19 +792,10 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
         runCatching { app.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
-    /**
-     * The phone Home's main button offers: the one in the current session, else the one the
-     * driver used last, else one whose Bluetooth is connected, else the first known phone.
-     */
-    private fun defaultPhone(phones: List<PairedPhone>): PairedPhone? {
-        val known = phones.filter { it.kind != PhoneKind.UNKNOWN }
-        fun byAddress(address: String?) = address?.let { a -> known.firstOrNull { it.address.equals(a, ignoreCase = true) } }
-        val current = (session.state.value as? SessionState.Active)?.request?.phoneAddress
-        return byAddress(current)
-            ?: byAddress(com.carlink.core.connection.DeviceEnvironment.lastPhoneAddress(app))
-            ?: known.firstOrNull { it.connected }
-            ?: known.firstOrNull()
-    }
+    /** Home's main button (see [com.carlink.app.ui.home.defaultPhone]). */
+    private fun defaultPhone(phones: List<PairedPhone>, priority: String?): PairedPhone? = com.carlink.app.ui.home.defaultPhone(phones,
+        session = (session.state.value as? SessionState.Active)?.request?.phoneAddress, priority = priority,
+        last = com.carlink.core.connection.DeviceEnvironment.lastPhoneAddress(app))
 
     private fun readDisplay() = DisplayPrefs(uiPreferences.themeMode, uiPreferences.uiProfileMode, uiPreferences.interfaceScale,
         uiPreferences.renderingMode, RenderingPolicy.autoIsLite(app))

@@ -152,7 +152,7 @@ object BydOutputSettings {
 
     fun videoWhileParkedActive(context: Context): Boolean =
         videoWhileParked(context) &&
-            (ManualParkedVideo.enabled || supportedInSelectedMode(context) { it.gearSupported }) // CarLink: #562 manual parked
+            (ManualParkedVideo.offered || supportedInSelectedMode(context) { it.gearSupported }) // CarLink: #562 manual parked
 
     /**
      * Use addresses saved by the legacy head-unit probe. Existing installations with a saved probe

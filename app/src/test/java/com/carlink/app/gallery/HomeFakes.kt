@@ -19,6 +19,7 @@ import com.carlink.core.settings.WirelessPath
 internal object HomeFakes {
     val iphone = PairedPhone("AA:BB:CC:00:00:01", "Sara’s iPhone", PhoneKind.IPHONE, connected = false)
     val iphoneConnected = iphone.copy(connected = true)
+    val secondIphone = PairedPhone("AA:BB:CC:00:00:04", "Deniz’s iPhone", PhoneKind.IPHONE, connected = false)
     val pixel = PairedPhone("AA:BB:CC:00:00:02", "Pixel 8", PhoneKind.ANDROID, connected = false)
     val unknown = PairedPhone("AA:BB:CC:00:00:03", "Galaxy Buds", PhoneKind.UNKNOWN, connected = false)
 
@@ -41,11 +42,13 @@ internal object HomeFakes {
         permissionsNeeded: Boolean = false,
         stereo: com.carlink.core.detect.StereoBluetooth? = null,
         attemptStartedAt: Long? = null,
+        priorityPhone: String? = null,
+        video: Boolean? = false,
     ) = HomeUi(HomeState(link, phones, bluetooth, defaultPhone, connectedSince), prefs, network, permissionsNeeded, stereo = stereo,
         // A failure's report is built on Home at once; the gallery shows it ready.
         report = if (link.stage == LinkStage.FAILED) com.carlink.app.ui.diagnostics.previewIssueReport(0) else null,
         lastPaths = mapOf(iphone.address to WirelessPath.WIFI_DIRECT), lastUsed = iphone.address,
-        attemptStartedAt = attemptStartedAt)
+        attemptStartedAt = attemptStartedAt, priorityPhone = priorityPhone, video = video)
 
     fun failed(problem: LinkProblem, engine: Engine = Engine.CARPLAY, transport: Transport = Transport.WIRELESS) =
         LinkState(LinkStage.FAILED, engine, transport, if (engine == Engine.CARPLAY) iphone.name else pixel.name,

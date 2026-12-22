@@ -113,9 +113,11 @@ class SwitcherRulesTest {
 
     @Test
     fun switchPromptShowsWhileASwitchIsOfferedAndPermitted() {
-        assertTrue(SwitcherRules.shouldShowSwitchPrompt(androidAuto, canDrawOverlays = true))
-        assertFalse(SwitcherRules.shouldShowSwitchPrompt(androidAuto, canDrawOverlays = false))
-        assertFalse(SwitcherRules.shouldShowSwitchPrompt(null, canDrawOverlays = true))
+        assertTrue(SwitcherRules.shouldShowSwitchPrompt(androidAuto, canDrawOverlays = true, floatingSwitcher = true))
+        assertFalse(SwitcherRules.shouldShowSwitchPrompt(androidAuto, canDrawOverlays = false, floatingSwitcher = true))
+        assertFalse(SwitcherRules.shouldShowSwitchPrompt(null, canDrawOverlays = true, floatingSwitcher = true))
+        // Floating switcher off: nothing of CarLink's covers the projection, Home asks.
+        assertFalse(SwitcherRules.shouldShowSwitchPrompt(androidAuto, canDrawOverlays = true, floatingSwitcher = false))
         assertEquals(30_000L, SwitcherRules.SWITCH_PROMPT_TIMEOUT_MS)
     }
 

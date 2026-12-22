@@ -40,7 +40,7 @@ data class UnifiedSettings(
     val callAudioAsMedia: Boolean = false,
     /** Press play once a session is back when the phone was playing music as the last one ended. */
     val resumeMusic: Boolean = false,
-    /** Video while parked without a gear signal: the driver says the car is parked (DiPlay #562). */
+    /** iPhone video on this screen, on the driver's switch instead of the gear (DiPlay #562). */
     val manualParkedVideo: Boolean = false,
     /** Sign CarPlay with the board's own MFi chip over I2C (an AI box such as a Carlinkit TBox). */
     val useBoardMfi: Boolean = false,

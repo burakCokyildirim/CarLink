@@ -634,17 +634,7 @@ private fun ColumnScope.PhonesPanel(mode: HomeMode, ui: HomeUi, actions: HomeAct
     PanelHeader(stringResource(R.string.carlink_home_phones_title))
     var first = true
     ui.home.phones.forEach { phone ->
-        val kind = when (phone.kind) {
-            PhoneKind.IPHONE -> stringResource(R.string.carlink_home_kind_iphone)
-            PhoneKind.ANDROID -> stringResource(R.string.carlink_home_kind_android_short)
-            PhoneKind.UNKNOWN -> stringResource(R.string.carlink_home_kind_title)
-        }
-        val sub = listOfNotNull(phone.detail ?: kind, ui.lastPaths[phone.address]?.let { pathLabel(it) },
-            stringResource(R.string.carlink_home_last_used).takeIf { ui.lastUsed != null && phone.address.equals(ui.lastUsed, ignoreCase = true) })
-            .joinToString(" · ")
-        // A phone of unknown kind asks first (the Phones sheet's chooser).
-        PanelRow(phoneIcon(phone.kind), isolate(phone.name), sub,
-            { if (phone.kind == PhoneKind.UNKNOWN) actions.openPhones() else actions.connect(phone) }, first)
+        PhoneRow(phone, ui, actions, first)
         first = false
     }
     // A module stereo cannot list the phones paired with its module: a new one connects through it.
@@ -855,8 +845,9 @@ internal fun DockCellBody(@DrawableRes icon: Int, name: String, value: String?, 
     }
 }
 
-/** One dock cell: a status and its value, which opens its sheet or screen. */
-private class DockCell(@DrawableRes val icon: Int, val name: String, val value: String, val error: Boolean, val onClick: () -> Unit)
+/** One dock cell: a status and its value, which opens its sheet or screen, or ([switch] not null) a switch. */
+private class DockCell(@DrawableRes val icon: Int, val name: String, val value: String, val error: Boolean, val switch: Boolean? = null,
+                       val onClick: () -> Unit)
 
 @Composable
 private fun Dock(mode: HomeMode, ui: HomeUi, line: ConnectionLine, actions: HomeActions, local: HomeLocal) {
@@ -867,11 +858,14 @@ private fun Dock(mode: HomeMode, ui: HomeUi, line: ConnectionLine, actions: Home
     val bluetoothFailed = line.bluetooth.state == NodeState.FAIL && line.bluetooth.value != LineValue.CABLE
     val cells = listOf(
         DockCell(items[0].icon, items[0].label, if (bluetoothFailed) lineValueText(line.bluetooth, ui) else items[0].value, bluetoothFailed,
-            actions::chooseBluetooth),
+            onClick = actions::chooseBluetooth),
         DockCell(items[1].icon, items[1].label, if (networkFailed) lineValueText(line.network, ui) else items[1].value, networkFailed,
-            local.network),
-        DockCell(items[2].icon, stringResource(R.string.carlink_home_phones_title), items[2].value, false, actions::openPhones),
-        DockCell(R.drawable.carlink_ic_monitor_heart, stringResource(R.string.carlink_home_diagnostics),
+            onClick = local.network),
+        DockCell(items[2].icon, stringResource(R.string.carlink_home_phones_title), items[2].value, false, onClick = actions::openPhones),
+        // One tap from Home; Diagnostics stays at the foot of Settings and on every failure.
+        if (ui.video != null) DockCell(R.drawable.carlink_ic_video, stringResource(R.string.carlink_home_video),
+            stringResource(if (ui.video) R.string.carlink_home_video_on else R.string.carlink_home_video_off), false, ui.video) { actions.setVideo(!ui.video) }
+        else DockCell(R.drawable.carlink_ic_monitor_heart, stringResource(R.string.carlink_home_diagnostics),
             stringResource(R.string.carlink_home_dock_diagnostics_value), false) { actions.navigate(Route.DIAGNOSTICS) },
         DockCell(R.drawable.carlink_ic_settings, stringResource(R.string.carlink_home_settings),
             stringResource(R.string.carlink_home_dock_settings_value), false) { actions.navigate(Route.SETTINGS) },
@@ -888,16 +882,20 @@ private fun Dock(mode: HomeMode, ui: HomeUi, line: ConnectionLine, actions: Home
                 val shape = RoundedCornerShape(s.radius)
                 val dot = @Composable { if (cell.error) Box(Modifier.size(9.dp).background(c.err, CircleShape)) }
                 Box(Modifier.weight(1f).padding(horizontal = 4.dp, vertical = 10.dp).flowFocus(shape)
-                    .clickable(role = Role.Button, onClickLabel = cell.name, onClick = cell.onClick)
+                    .then(if (cell.switch != null) Modifier.toggleable(cell.switch, role = Role.Switch) { cell.onClick() }
+                        else Modifier.clickable(role = Role.Button, onClickLabel = cell.name, onClick = cell.onClick))
                     .heightIn(min = s.dock - 20.dp)
                     .semantics(mergeDescendants = true) { contentDescription = "${cell.name}: ${cell.value}" },
                     contentAlignment = if (full) Alignment.CenterStart else Alignment.Center) {
                     if (full) {
-                        DockCellBody(cell.icon, cell.name, cell.value, cell.error, Modifier.padding(horizontal = 20.dp * (s.icon / 28.dp)))
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp * (s.icon / 28.dp)), verticalAlignment = Alignment.CenterVertically) {
+                            DockCellBody(cell.icon, cell.name, cell.value, cell.error, Modifier.weight(1f))
+                            if (cell.switch != null) FlowSwitch(cell.switch)
+                        }
                     } else {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Box {
-                                Icon(painterResource(cell.icon), null, Modifier.size(s.icon * 1.07f), tint = if (cell.error) c.err else c.dim)
+                                Icon(painterResource(cell.icon), null, Modifier.size(s.icon * 1.07f), tint = if (cell.error) c.err else if (cell.switch == true) c.accText else c.dim)
                                 if (cell.error) Box(Modifier.align(Alignment.TopEnd)) { dot() }
                             }
                             if (!car) Text(cell.name, style = flowText(s.label * 0.86f), color = c.fg, maxLines = 1,

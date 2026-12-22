@@ -144,6 +144,8 @@ class DeviceEnvironment(
         }
     }
 
+    override val priorityPhone: String? get() = com.carlink.core.detect.PriorityPhone(app).address
+
     override fun connectedPhones(): List<PhoneOption> = knownPhones.all()
         .filterKeys { BluetoothWarmup.linked(app, it) }
         .map { (address, kind) -> PhoneOption(address, knownPhones.nameOf(address), kind, present = true) }

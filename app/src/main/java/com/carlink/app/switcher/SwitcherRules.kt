@@ -60,12 +60,12 @@ object SwitcherRules {
 
     /**
      * The "Switch to <phone>?" prompt (another phone plugged in during a session) shows whenever
-     * the session offers a switch and CarLink may draw over other apps: over the projection, over
-     * CarLink's own screens, and independent of the floating-switcher setting (it is a question,
-     * not a convenience). Without the permission, Home asks instead.
+     * the session offers a switch, CarLink may draw over other apps and the floating switcher is on:
+     * with it off nothing of CarLink's covers the projection. Home asks instead then, and without
+     * the permission.
      */
-    fun shouldShowSwitchPrompt(pendingSwitch: SessionRequest?, canDrawOverlays: Boolean): Boolean =
-        pendingSwitch != null && canDrawOverlays
+    fun shouldShowSwitchPrompt(pendingSwitch: SessionRequest?, canDrawOverlays: Boolean, floatingSwitcher: Boolean): Boolean =
+        pendingSwitch != null && canDrawOverlays && floatingSwitcher
 
     /** The prompt declines by itself after this long, so an unattended car keeps its session. */
     const val SWITCH_PROMPT_TIMEOUT_MS = 30_000L

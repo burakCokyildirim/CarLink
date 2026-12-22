@@ -5,6 +5,13 @@ CarLink's releases, newest first. Versions follow `major.minor.patch`; each one 
 is what the in-app update popup shows.
 
 ## [Unreleased]
+- Carlinkit Tbox Ambient (this fork): recognised by itself. On the first start video, the board's MFi chip (/dev/i2c-0) and starting with the car are on, the floating button is off, and the box counts as a car display although it has a modem. Later choices are never overwritten.
+- The board's MFi chip is chosen before CarLink checks CarPlay's authentication. A build without an offline identity stayed on "authentication files missing" before the chip was ever tried; when the chip is found while such a start is blocked, the start goes ahead by itself.
+- One phone can be marked with a star (Home and Phones): it connects first when several are near. When nobody's Bluetooth is connected yet, CarLink tries it first and, if it does not answer, the other known phone once. A phone that arrives takes over an automatic start nobody answered; a running CarPlay session is never cut, CarLink only offers the switch on Home.
+- Home has a Video switch in the bar along the bottom, in one tap, also during CarPlay without reconnecting. It no longer looks at the car's speed: video follows the switch alone. Diagnostics is at the foot of Settings.
+- With the floating switcher off, "Switch to …?" no longer opens over CarPlay or Android Auto either; Home asks.
+- CarLink is in Turkish on a Turkish system, English otherwise.
+- Sheets and dialogs keep Home's size on small, dense screens (they were up to 1.7 times too large at 1200×720, 238 dpi, and long texts were cut).
 - The floating CarLink button now goes all the way to the left or right edge where you drop it. It used to stop well short of the driver's side to keep clear of CarPlay's dock, so a button you had parked next to the dock may now sit at the very edge; drag it back if it covers an icon (#130, reported by gongloo).
 - The floating panel's Dimmer levels (Off · 1 · 2 · 3) no longer spill out of their buttons on stereos with a larger font size (#130).
 - Settings opened from CarPlay's or Android Auto's CarLink tile: Back now goes to CarLink's Home (to disconnect or switch phones) instead of straight back to the picture. "Return to CarPlay" on Settings and on Home still goes back in one tap (#130).

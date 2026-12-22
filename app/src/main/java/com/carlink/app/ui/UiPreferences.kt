@@ -18,11 +18,12 @@ class UiPreferences(context: Context) : UpdatePrefs {
     /**
      * The floating switcher over CarPlay and Android Auto (needs "Display over other apps"). Off by
      * default on a constrained unit: a translucent window over the picture can make a 1-2 plane
-     * compositor draw every video frame with the GPU. The driver can still turn it on.
+     * compositor draw every video frame with the GPU, and on the Tbox, where nothing covers CarPlay
+     * unless the driver asks for it. The driver can still turn it on.
      */
     var floatingSwitcher: Boolean
         get() = prefs.getBoolean(KEY_FLOATING_SWITCHER,
-            !com.carlink.core.connection.DeviceCapabilities.signals(app).constrained)
+            !com.carlink.core.detect.TboxAmbient.isThisDevice() && !com.carlink.core.connection.DeviceCapabilities.signals(app).constrained)
         set(value) = prefs.edit().putBoolean(KEY_FLOATING_SWITCHER, value).apply()
 
     /** The first-time setup was finished or skipped (it then runs only when the driver asks). */

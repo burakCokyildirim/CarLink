@@ -60,6 +60,7 @@ class KnownPhones(context: Context) {
         names.edit().remove(normalize(address)).apply()
         peers.edit().remove(normalize(address)).apply()
         facts.edit().remove(normalize(address)).apply()
+        PriorityPhone(app).forget(address)
     }
 
     /**

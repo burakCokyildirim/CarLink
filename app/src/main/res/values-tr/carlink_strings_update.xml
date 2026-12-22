@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ===== Update dialog (ui/update/UpdateDialog.kt) ===== -->
+    <string name="carlink_update_available_title">Güncelleme var</string>
+    <!-- The new version, e.g. "CarLink 1.1.0". -->
+    <string name="carlink_update_version">CarLink %1$s</string>
+    <!-- The installed version, e.g. "Yüklü sürüm: 1.0.0". -->
+    <string name="carlink_update_installed">Yüklü sürüm: %1$s</string>
+    <string name="carlink_update_whats_new">Yenilikler</string>
+    <string name="carlink_update_no_notes">Bu sürüm için sürüm notu yok.</string>
+    <string name="carlink_update_ignore">Bu sürümü yoksay</string>
+    <string name="carlink_update_later">Daha sonra</string>
+    <string name="carlink_update_download">İndir ve yükle</string>
+
+    <!-- e.g. "CarLink 1.1.0 indiriliyor". -->
+    <string name="carlink_update_downloading_title">CarLink %1$s indiriliyor</string>
+    <!-- Downloaded so far and the total, e.g. "12.4 MB / 48.0 MB". -->
+    <string name="carlink_update_progress">%1$s / %2$s</string>
+    <string name="carlink_update_progress_unknown">%1$s indirildi</string>
+    <string name="carlink_update_download_body">CarLink’i kullanmaya devam edebilirsiniz. İndirilen dosya kontrol edilmeden hiçbir şey yüklenmez.</string>
+    <string name="carlink_update_cancel">İptal</string>
+
+    <string name="carlink_update_verifying_title">İndirilen dosya kontrol ediliyor</string>
+    <string name="carlink_update_verifying_body">Dosyanın eksiksiz ve CarLink tarafından imzalanmış olduğu doğrulanıyor.</string>
+
+    <string name="carlink_update_permission_title">CarLink’in güncellemeyi yüklemesine izin verin</string>
+    <string name="carlink_update_permission_body">Android bir kez izninizi ister. Sonraki ekranda “Bu kaynaktan izin ver” seçeneğini açıp CarLink’e dönün. Güncelleme kendiliğinden devam eder.</string>
+    <string name="carlink_update_open_settings">Ayarları aç</string>
+
+    <!-- e.g. "CarLink 1.1.0 yükleniyor". -->
+    <string name="carlink_update_installing_title">CarLink %1$s yükleniyor</string>
+    <string name="carlink_update_installing_body">Android’in yükleme ekranında onaylayın. Ekran açılmazsa Elle yükle’ye dokunun. CarLink güncellenirken kapanır; bitince yeniden açın.</string>
+
+    <string name="carlink_update_failed_title">Güncelleme yüklenmedi</string>
+    <string name="carlink_update_error_download">İndirme tamamlanmadı. İnternet bağlantısını kontrol edip tekrar deneyin.</string>
+    <string name="carlink_update_error_checksum_missing">Bu sürümün sağlama dosyası yok, bu yüzden indirilen dosya kontrol edilemiyor. Daha sonra tekrar deneyin.</string>
+    <string name="carlink_update_error_checksum">İndirilen dosya sağlama değeriyle eşleşmiyor, bozuk olabilir. Dosya silindi.</string>
+    <string name="carlink_update_error_unreadable">İndirilen dosya geçerli bir uygulama değil. Dosya silindi.</string>
+    <string name="carlink_update_error_package">İndirilen dosya CarLink değil. Dosya silindi.</string>
+    <string name="carlink_update_error_not_newer">İndirilen dosya yüklü sürümden daha yeni değil. Dosya silindi.</string>
+    <string name="carlink_update_error_signer">İndirilen dosya CarLink’in sürüm anahtarıyla imzalanmamış, bu yüzden yüklenmedi. Dosya silindi.</string>
+    <string name="carlink_update_error_install">Android güncellemeyi yüklemedi. Tekrar deneyin.</string>
+    <!-- Android's own reason, e.g. "INSTALL_FAILED_INSUFFICIENT_STORAGE". -->
+    <string name="carlink_update_error_install_detail">Android güncellemeyi yüklemedi (%1$s). Tekrar deneyin.</string>
+    <string name="carlink_update_error_install_cancelled">Yükleme iptal edildi.</string>
+    <string name="carlink_update_try_again">Tekrar dene</string>
+    <string name="carlink_update_close">Kapat</string>
+    <!-- Opens the checked APK in Android's own installer screen (head units that block the automatic install). -->
+    <string name="carlink_update_install_manually">Elle yükle</string>
+
+    <!-- ===== About › Updates ===== -->
+    <string name="carlink_about_updates">Güncellemeler</string>
+    <string name="carlink_about_check_updates">Güncellemeleri denetle</string>
+    <!-- e.g. "Sürüm 1.0.0 · son denetim: 2 saat önce". -->
+    <string name="carlink_about_updates_last_checked">Sürüm %1$s · son denetim: %2$s</string>
+    <string name="carlink_about_updates_never">Sürüm %1$s · henüz denetlenmedi</string>
+    <string name="carlink_about_updates_checking">Denetleniyor…</string>
+    <string name="carlink_about_updates_just_now">az önce</string>
+    <string name="carlink_about_updates_up_to_date">CarLink güncel</string>
+    <!-- e.g. "CarLink 1.1.0 hazır". -->
+    <string name="carlink_about_updates_available">CarLink %1$s hazır</string>
+    <string name="carlink_about_updates_failed">GitHub’a ulaşılamadı. İnternet bağlantısını kontrol edip tekrar deneyin.</string>
+    <string name="carlink_about_updates_rate_limited">GitHub şu anda yoğun. Biraz sonra tekrar deneyin.</string>
+    <string name="carlink_about_updates_unsupported">Bu derleme kendini güncellemez. Güncelleme almak için GitHub’daki sürümü yükleyin.</string>
+    <string name="carlink_about_auto_updates">Güncellemeleri otomatik denetle</string>
+    <string name="carlink_about_auto_updates_body">CarLink açıkken ve telefon bağlı değilken 6 saatte bir. Size sorulmadan hiçbir şey indirilmez.</string>
+    <string name="carlink_about_test_versions">Test sürümlerini al</string>
+    <string name="carlink_about_test_versions_body">Resmî sürümden önce yayımlanan test sürümlerini de sunar. Yeni sorunlar içerebilirler; lütfen bildirin. Her biri normal sürümler gibi kontrol edilir ve imzalanır.</string>
+</resources>

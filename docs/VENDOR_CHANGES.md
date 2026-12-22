@@ -310,9 +310,9 @@ gets them; the app manifest adds only `HomeActivity` and CarLink's UI entries.
 
 | Where | Hook | Why |
 | --- | --- | --- |
-| `shared/.../hud/ManualParkedVideo.kt` (new) | `enabled` (set by `CarPlaySettingsPolicy.apply`), `parked(context)`: true unless a fresh location fix moves faster than 2.8 m/s | DiPlay #562: a screen that cannot read the gear (an AI box such as a Carlinkit TBox, a tablet) never offered iOS 27 video in car. |
-| `shared/.../hud/BydOutputSettings.kt` (`videoWhileParkedActive`, `// CarLink: #562 manual parked`) | Active also when `ManualParkedVideo.enabled`, without the BYD gear probe | Offers `videoPlayback` in `/info` and SETUP on any vehicle profile once the driver opts in. |
-| `common/.../CarPlayVideo.kt` (`readParked`, `// CarLink: #562`) | Reads `ManualParkedVideo.parked` instead of the BYD gear while manual | The gate keeps polling, so movement closes the car's player as leaving P does. |
+| `shared/.../hud/ManualParkedVideo.kt` (new) | `offered` and `enabled` (set by `CarPlaySettingsPolicy.apply`; `enabled` also live by Home's Video switch), `allowed()`: the switch alone, no speed or location | DiPlay #562: a screen that cannot read the gear (an AI box such as a Carlinkit TBox, a tablet) never offered iOS 27 video in car. |
+| `shared/.../hud/BydOutputSettings.kt` (`videoWhileParkedActive`, `// CarLink: #562 manual parked`) | Active also when `ManualParkedVideo.offered`, without the BYD gear probe | Offers `videoPlayback` in `/info` and SETUP at session start; on the Tbox also with the switch off, so turning it on needs no new connection. |
+| `common/.../CarPlayVideo.kt` (`readParked`, `// CarLink: #562`) | Reads `ManualParkedVideo.allowed` instead of the BYD gear while offered | The gate polls every second, so the switch opens and closes the car's player in a running session. |
 
 CarLink side: `UnifiedSettings.manualParkedVideo`, `useBoardMfi`, `boardMfiPath`; Settings › Car › AI box;
 `connection/BoardMfi.kt` finds the chip on a readable `/dev/i2c-N` (0x10/0x11) in the background and

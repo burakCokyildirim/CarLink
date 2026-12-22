@@ -219,6 +219,9 @@ class SessionManager(
         /** How long the stereo's Bluetooth module may take to reach the phone for [request]; null when Android's radio is used. */
         fun modulePhoneWaitMillis(request: SessionRequest): Long? = null
 
+        /** The phone the driver marked to connect first (PhoneChoice), or null. */
+        val priorityPhone: String? get() = null
+
         /** Known phones whose Bluetooth is connected to this stereo now (PhoneChoice); none where unknown. */
         fun connectedPhones(): List<PhoneOption> = emptyList()
 
@@ -287,6 +290,13 @@ class SessionManager(
     private val recoveries = mutableMapOf<Pair<Int, ProgressStage?>, Int>()
     /** The current request has shown a picture at least once. */
     private var everConnected = false
+
+    /** CarLink chose this request's phone, not the driver. */
+    private var automatic = false
+    /** Another known phone to try once while the automatic start's own phone stays silent. */
+    private var fallback: SessionRequest? = null
+    /** The phone whose silence led to the second phone's try: it does not take that try back. */
+    private var silentPhone: String? = null
     /** The phone connected back (handshake or later) in the current request since its last picture (#109). */
     private var phoneAnswered = false
     /** [AdapterEvent.Stalled] restarts used by the current request ([MAX_QUICK_RETRIES]). */
@@ -486,6 +496,7 @@ class SessionManager(
     /** The driver answered "Not now": the running session stays; the phone waits until picked. */
     fun declineSwitch() {
         _pendingSwitch.value?.let { note("driver kept the ${_state.value.engine} session") }
+        driverChose()
         _pendingSwitch.value = null
     }
 
@@ -544,6 +555,10 @@ class SessionManager(
                 // (user request, 2026-10-09: "show that a device is available to switch").
                 val current = (_state.value as SessionState.Active).request
                 val samePhone = current.phoneAddress?.equals(address, ignoreCase = true) == true
+                if (!samePhone && yieldsTo(current, engine, address)) {
+                    note("Bluetooth $engine phone arrived while an automatic start has no answer; connecting it instead")
+                    return start(SessionRequest(engine, Transport.WIRELESS, address, labelled(address, phoneName)), automatic = true)
+                }
                 if (!samePhone && _pendingSwitch.value?.phoneAddress?.equals(address, ignoreCase = true) != true &&
                     address !in offeredThisSession) {
                     offeredThisSession += address
@@ -554,13 +569,55 @@ class SessionManager(
             else -> {
                 // Another phone of the other kind connected too (both phones in the car): ask, as Home does.
                 val others = environment.connectedPhones().filterNot { it.address.equals(address, ignoreCase = true) }
-                val decision = PhoneChoice.decide(others + PhoneOption(address, phoneName, kind, present = true), address)
+                // A priority phone that just failed or cannot go wireless does not hold back the one that arrived.
+                val priority = environment.priorityPhone?.takeIf { marked ->
+                    failed?.request?.phoneAddress.equals(marked, ignoreCase = true).not() &&
+                        others.none { it.address.equals(marked, ignoreCase = true) && it.kind.engine?.let(::canGoWireless) != true }
+                }
+                val decision = PhoneChoice.decide(others + PhoneOption(address, phoneName, kind, present = true), address, priority)
                 if (decision is PhoneChoice.Decision.Ask) {
                     note("Bluetooth $engine phone while a phone of the other kind is connected too; asking the driver")
                     _pendingChoice.value = decision.phones
-                } else start(SessionRequest(engine, Transport.WIRELESS, address, labelled(address, phoneName)))
+                } else if (decision is PhoneChoice.Decision.Start) startAutomatically(decision.phone)
             }
         }
+    }
+
+    /** The driver wants the phone of this session: no other one takes its place by itself. */
+    private fun driverChose() {
+        automatic = false
+        fallback = null
+    }
+
+    private fun canGoWireless(engine: Engine) = !environment.wirelessUnavailable(engine) && !usbHolds(engine)
+
+    private fun wirelessRequest(phone: PhoneOption): SessionRequest? =
+        phone.kind.engine?.let { SessionRequest(it, Transport.WIRELESS, phone.address, labelled(phone.address, phone.name)) }
+
+    private fun startAutomatically(phone: PhoneOption) {
+        wirelessRequest(phone)?.let { start(it, automatic = true) }
+    }
+
+    /**
+     * An automatic start whose phone has not answered gives way to [address], which just proved it is
+     * here: always to the priority phone, and to any phone of the same kind when [current]'s own is
+     * not connected. A phone that answered is never cut; the driver is offered a switch.
+     */
+    private fun yieldsTo(current: SessionRequest, engine: Engine, address: String): Boolean {
+        if (!automatic || phoneAnswered || everConnected || current.transport != Transport.WIRELESS) return false
+        if (address.equals(silentPhone, ignoreCase = true)) return false
+        if (address.equals(environment.priorityPhone, ignoreCase = true)) return true
+        return engine == current.engine && environment.connectedPhones().none { it.address.equals(current.phoneAddress, ignoreCase = true) }
+    }
+
+    /** The automatic start's phone is silent: the other known phone gets its one try. */
+    private fun tryOtherPhone(a: Attempt): Boolean {
+        val other = fallback ?: return false
+        if (a.request.transport != Transport.WIRELESS || phoneAnswered || everConnected || !canGoWireless(other.engine)) return false
+        note("${a.request.engine}: the phone does not answer; trying the other phone once")
+        start(other, automatic = true)
+        silentPhone = a.request.phoneAddress
+        return true
     }
 
     /**
@@ -592,7 +649,9 @@ class SessionManager(
      * Bluetooth car kit, so the phone never connects to it by itself (DA§11.3). Same rules as a
      * Bluetooth wake, plus: only from idle, at most once per [HOME_AUTO_START_COOLDOWN_MILLIS].
      */
-    fun onHomeShown(address: String?, kind: PhoneKind?, phoneName: String?) {
+    fun onHomeShown(address: String?, kind: PhoneKind?, phoneName: String?) = homeStart(address, kind, phoneName, second = null)
+
+    private fun homeStart(address: String?, kind: PhoneKind?, phoneName: String?, second: PhoneOption?) {
         val engine = kind?.engine ?: return
         if (address == null) return
         val now = SystemClock.uptimeMillis()
@@ -609,8 +668,9 @@ class SessionManager(
             now - lastSessionEndedAt < HOME_AUTO_START_COOLDOWN_MILLIS -> return
             else -> {
                 lastHomeAutoStart = now
-                note("Home shown: connecting the last phone ($engine)")
-                start(SessionRequest(engine, Transport.WIRELESS, address, labelled(address, phoneName)))
+                note("Home shown: connecting the usual phone ($engine)")
+                start(SessionRequest(engine, Transport.WIRELESS, address, labelled(address, phoneName)), automatic = true,
+                    fallback = second?.let(::wirelessRequest))
             }
         }
     }
@@ -630,8 +690,9 @@ class SessionManager(
         if (!environment.screenOn()) return note("Home shown: the screen is off; not connecting until it wakes")
         // Phones that cannot start wirelessly here (or are on USB) are no candidates.
         val usable = options.filter { o -> o.kind.engine?.let { !environment.wirelessUnavailable(it) && !usbHolds(it) } == true }
-        when (val decision = PhoneChoice.decide(usable, lastPhone)) {
-            is PhoneChoice.Decision.Start -> onHomeShown(decision.phone.address, decision.phone.kind, decision.phone.name)
+        when (val decision = PhoneChoice.decide(usable, lastPhone, environment.priorityPhone)) {
+            is PhoneChoice.Decision.Start -> homeStart(decision.phone.address, decision.phone.kind, decision.phone.name,
+                second = PhoneChoice.second(usable, decision.phone, lastPhone))
             is PhoneChoice.Decision.Ask -> {
                 if (now - lastHomeAutoStart < HOME_AUTO_START_COOLDOWN_MILLIS) return
                 if (now - lastSessionEndedAt < HOME_AUTO_START_COOLDOWN_MILLIS) return
@@ -692,6 +753,7 @@ class SessionManager(
         val current = (_state.value as? SessionState.Active)?.request
         if (current != null && !current.selfMode && current.engine == engine && current.transport == transport &&
             current.phoneAddress.equals(address, ignoreCase = true)) {
+            driverChose()
             return note("$engine already running for this phone; not restarting")
         }
         start(SessionRequest(engine, transport, address, labelled(address, phoneName)))
@@ -729,7 +791,7 @@ class SessionManager(
     fun onSettingsChanged() {
         if (_state.value !is SessionState.Blocked) return
         note("settings changed; checking the blocked request again")
-        retry()
+        checkAgain()
     }
 
     /** Microphone/Camera access may have been switched: a USB request blocked on it starts once the switch no longer blocks it. */
@@ -738,7 +800,7 @@ class SessionManager(
         val privacy = listOf(Problem.MIC_PRIVACY, Problem.CAMERA_PRIVACY)
         if (s.problems.none { it in privacy } || environment.preflight(s.request, null).any { it in privacy }) return
         note("Microphone/Camera access changed; checking the blocked request again")
-        retry()
+        checkAgain()
     }
 
     /** The stereo-Bluetooth probe changed: a start blocked on the external module starts once wireless is available. */
@@ -746,7 +808,14 @@ class SessionManager(
         val s = _state.value as? SessionState.Blocked ?: return
         if (Problem.EXTERNAL_BLUETOOTH !in s.problems || environment.wirelessUnavailable(s.request.engine)) return
         note("stereo Bluetooth probe changed; starting the blocked request again")
-        start(s.request)
+        checkAgain()
+    }
+
+    /** Starts the blocked request again by itself: an automatic start stays one, with its second phone. */
+    private fun checkAgain() {
+        val blocked = _state.value as? SessionState.Blocked ?: return
+        environment.autoConnectPaused = false
+        start(blocked.request, automatic, fallback)
     }
 
     /**
@@ -835,13 +904,16 @@ class SessionManager(
         runCatching { startPerfSession() }.onFailure { Log.w(TAG, "could not decide the perf experiments", it) }
     }
 
-    private fun start(request: SessionRequest) {
+    private fun start(request: SessionRequest, automatic: Boolean = false, fallback: SessionRequest? = null) {
         _pendingChoice.value = null // a phone is starting: an open "Which phone?" is answered
         sessionId++
         note("start ${request.engine} ${request.transport} known=${request.phoneAddress != null}")
         usbLeftWhileProjecting = false
         returnedUsbAttach = null
         stop()
+        this.automatic = automatic
+        this.fallback = fallback
+        silentPhone = null
         recoveries.clear()
         everConnected = false
         phoneAnswered = false
@@ -1226,6 +1298,7 @@ class SessionManager(
         // The Head unit server path (#70) dials the same server, with the same weakness.
         if ((request.selfMode || plan.path == WirelessPath.HEADUNIT_SERVER) && stage != null)
             return note("stall: ${where(plan.path, request.selfMode)}, ${StallPlaybook.phaseName(stage).lowercase()} has taken $waited ms; still waiting")
+        if (stage == ProgressStage.WAITING_FOR_PHONE && tryOtherPhone(a)) return
         val key = a.index to stage
         val (action, used) = StallPlaybook.next(StallPlaybook.actions(plan.engine, plan.transport, stage),
             recoveries[key] ?: 0, a.index + 1 < a.paths.size)
@@ -1305,6 +1378,7 @@ class SessionManager(
     private fun failSession(a: Attempt, reason: FailureReason, detail: String?) {
         recordProjectionLoss()
         if (scheduleWirelessRecovery(a, reason, detail)) return
+        if (reason in SILENT_PHONE_FAILURES && tryOtherPhone(a)) return
         note("${a.plan.engine} failed: $reason${detail?.let { " ($it)" } ?: ""}")
         // The engine's stop re-enumerates a USB phone; that attach must not restart the failed
         // session over and over while the failure ("unplug and plug in again") is on screen.
@@ -1460,6 +1534,7 @@ class SessionManager(
 
         private const val MAX_WIRELESS_RECOVERIES = 4
         private const val WIRELESS_RECOVERY_DELAY_MILLIS = 10_000L
+        private val SILENT_PHONE_FAILURES = setOf(FailureReason.PHONE_DID_NOT_ANSWER, FailureReason.BLUETOOTH)
         private val RECOVERABLE_WIRELESS_FAILURES = setOf(
             FailureReason.LINK_TOO_WEAK, FailureReason.PHONE_DID_NOT_ANSWER,
             FailureReason.PHONE_REFUSED_WIFI, FailureReason.PHONE_NEVER_REACHED_CAR,

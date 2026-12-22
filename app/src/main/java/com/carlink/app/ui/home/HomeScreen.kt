@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -38,6 +37,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.carlink.app.ui.premium.AlertDialog
 import com.carlink.app.R
 import com.carlink.app.ui.CarLinkViewModel
 import com.carlink.app.ui.ConnectionPrefs
@@ -126,7 +126,13 @@ internal data class HomeUi(
     val reportPending: Boolean = false,
     /** Skipped or refused setup items Home's "Finish setup" card counts; 0 hides it. */
     val finishCount: Int = 0,
+    /** The address of the phone marked to connect first. */
+    val priorityPhone: String? = null,
+    /** iPhone video on this screen; null where the dock has no Video switch (CarPlay's waiting view). */
+    val video: Boolean? = null,
 ) {
+    fun isPriority(phone: PairedPhone): Boolean = phone.address.equals(priorityPhone, ignoreCase = true)
+
     /**
      * Wireless cannot start for the default phone's engine here (for either engine when no phone is
      * known), so Home offers the cable instead of a Connect that can only fail.
@@ -180,6 +186,10 @@ internal interface HomeActions {
     fun startSelf() {}
     /** Home's "Connect automatically" switch: known phones connect over Bluetooth as they come near. */
     fun setAutoConnect(on: Boolean) {}
+    /** The star on a phone: it connects first when several are near. */
+    fun setPriority(phone: PairedPhone, on: Boolean) {}
+    /** The dock's Video switch: iPhone video on this screen, also in a running session. */
+    fun setVideo(on: Boolean) {}
 }
 
 /** Home's idle modes, where "Run Android Auto on this screen" is offered when switched on. */
@@ -245,8 +255,12 @@ fun HomeScreen(vm: CarLinkViewModel, navigate: (Route) -> Unit,
             override fun turnOnDirectVideo() = vm.turnOnDirectVideo()
             override fun startSelf() = vm.startSelf()
             override fun setAutoConnect(on: Boolean) = vm.setAutoConnectBluetooth(on)
+            override fun setPriority(phone: PairedPhone, on: Boolean) = vm.setPriority(phone, on)
+            override fun setVideo(on: Boolean) = vm.updateSettings { it.copy(manualParkedVideo = on) }
         }
     }
+    val priorityPhone by vm.priorityPhone.collectAsStateWithLifecycle()
+    val unified by vm.unified.collectAsStateWithLifecycle()
     val attemptStartedAt by vm.attemptStartedAt.collectAsStateWithLifecycle()
     // Read-only, from what the session layer remembers: each phone's last working path, and the phone used last.
     val lastPaths = remember(home.phones) {
@@ -255,13 +269,13 @@ fun HomeScreen(vm: CarLinkViewModel, navigate: (Route) -> Unit,
     }
     val lastUsed = remember(home.phones, home.link.stage) { DeviceEnvironment.lastPhoneAddress(reportContext) }
     HomeContent(HomeUi(home, connection, network, permissionsNeeded, usual, effectiveStereo, failureReport, lastPaths, lastUsed,
-        attemptStartedAt, reportPending && failureReport == null, finishCount), actions)
+        attemptStartedAt, reportPending && failureReport == null, finishCount, priorityPhone, unified.manualParkedVideo), actions)
     // A second USB phone: the floating overlay asks over any screen; without the overlay
-    // permission Home asks itself.
+    // permission, or with the floating switcher off, Home asks itself.
     val pendingSwitch by vm.pendingSwitch.collectAsStateWithLifecycle()
     pendingSwitch?.let { request ->
         val context = androidx.compose.ui.platform.LocalContext.current
-        if (android.os.Build.VERSION.SDK_INT < 23 || !android.provider.Settings.canDrawOverlays(context)) {
+        if (android.os.Build.VERSION.SDK_INT < 23 || !android.provider.Settings.canDrawOverlays(context) || !connection.floatingSwitcher) {
             SwitchPhoneDialog(request.phoneName ?: "", home.link.engine, request.engine, request.transport, onSwitch = vm::acceptSwitch, onKeep = vm::declineSwitch)
         }
     }

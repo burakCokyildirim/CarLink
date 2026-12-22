@@ -86,6 +86,11 @@ private fun homeEntries(): List<GalleryEntry> = with(HomeFakes) { listOf(
         HomeContent(ui(phones = listOf(iphone, pixel), network = NetworkPreview(com.carlink.core.settings.WirelessPath.WIFI_DIRECT, ssid = null)),
             actions)
     },
+    // Two iPhones, one marked to connect first and here now, video on.
+    home("ready-two-iphones") {
+        HomeContent(ui(phones = listOf(iphoneConnected, secondIphone), priorityPhone = iphone.address, video = true,
+            network = NetworkPreview(com.carlink.core.settings.WirelessPath.WIFI_DIRECT, ssid = null)), actions)
+    },
     // Live steps with core's timings, on step 3 (joining Wi-Fi).
     home("connecting-steps") {
         HomeContent(ui(link = connecting(3), phones = listOf(iphoneConnected, pixel),

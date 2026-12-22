@@ -29,6 +29,9 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import com.carlink.app.ui.theme.CarLinkTokens
 import com.carlink.app.ui.theme.UiProfile
 
@@ -47,26 +50,29 @@ fun GlassSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Uni
     val dark = scheme.background.luminance() < 0.5f
     val radius = if (car) 40.dp else 28.dp
     val shape = RoundedCornerShape(topStart = radius, topEnd = radius)
+    // The sheet is its own window, whose Compose root goes back to the system density (see AlertDialog).
+    val density = LocalDensity.current
+    val windowDensity = LocalContext.current.resources.displayMetrics.density
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberBottomSheetState(SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)),
-        sheetMaxWidth = if (car) 1240.dp else 760.dp,
+        sheetMaxWidth = (if (car) 1240.dp else 760.dp) * (density.density / windowDensity),
         shape = shape,
         containerColor = if (dark) scheme.surfaceContainer else scheme.surfaceContainerLow,
         contentColor = scheme.onSurface,
         scrimColor = Color.Black.copy(alpha = if (dark) 0.55f else 0.32f),
-        dragHandle = {
+        dragHandle = { CompositionLocalProvider(LocalDensity provides density) {
             Box(Modifier.padding(top = if (car) 18.dp else 12.dp, bottom = if (car) 14.dp else 8.dp)
                 .size(width = if (car) 56.dp else 40.dp, height = if (car) 6.dp else 4.dp)
                 .clip(RoundedCornerShape(50)).background(scheme.onSurface.copy(alpha = 0.22f)))
-        },
+        } },
     ) {
-        Column(
+        CompositionLocalProvider(LocalDensity provides density) { Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
                 .padding(horizontal = if (car) dimens.screenMargin else dimens.gutter * 1.5f)
                 .navigationBarsPadding().padding(bottom = dimens.gutter * 1.5f),
             content = content,
-        )
+        ) }
     }
 }
 
