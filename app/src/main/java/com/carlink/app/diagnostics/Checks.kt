@@ -200,12 +200,12 @@ object Checks {
 
     /**
      * Vendor projection apps grab the phone before CarLink: ZLink takes the iPhone's CarPlay
-     * Bluetooth link (DiPlay #630), Autokit or Car Link claim the USB phone. Enabled ones only.
+     * Bluetooth link (DiPlay #630), Autokit or Car Link claim the USB phone. Only those that can run ([competes]).
      */
     fun competingApps(app: Context): CheckResult {
         val pm = app.packageManager
         val found = runCatching { pm.getInstalledApplications(0) }.getOrDefault(emptyList())
-            .filter { it.enabled && it.packageName != app.packageName && isCompeting(it.packageName) }
+            .filter { competes(it, app.packageName) }
         if (found.isEmpty()) return CheckResult(CheckId.COMPETING_APPS, CheckStatus.PASS)
         return CheckResult(CheckId.COMPETING_APPS, CheckStatus.WARN, CheckFix.OpenAppDetails(found.first().packageName),
             apps = found.map { runCatching { pm.getApplicationLabel(it).toString() }.getOrDefault(it.packageName) })
@@ -258,6 +258,11 @@ object Checks {
     private fun joinedSsid(app: Context): String? = runCatching {
         app.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)?.connectionInfo?.ssid
     }.getOrNull()
+
+    /** Enabled and not force-stopped: Android starts nothing of a stopped app until someone opens it. */
+    internal fun competes(app: android.content.pm.ApplicationInfo, own: String): Boolean =
+        app.enabled && app.flags and android.content.pm.ApplicationInfo.FLAG_STOPPED == 0 &&
+            app.packageName != own && isCompeting(app.packageName)
 
     /** Known vendor projection apps by package (names seen on stereos and in reports). */
     fun isCompeting(packageName: String): Boolean {

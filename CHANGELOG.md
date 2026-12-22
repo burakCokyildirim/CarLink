@@ -12,6 +12,8 @@ is what the in-app update popup shows.
 - With the floating switcher off, "Switch to …?" no longer opens over CarPlay or Android Auto either; Home asks.
 - CarLink is in Turkish on a Turkish system, English otherwise.
 - DS is in the list of car brands.
+- Wireless CarPlay is no longer blocked on the Tbox Ambient: CarLink uses Android's own Bluetooth there and ignores the second chip the stock software drives.
+- Setup no longer asks you to close another projection app that is already stopped.
 - Sheets and dialogs keep Home's size on small, dense screens (they were up to 1.7 times too large at 1200×720, 238 dpi, and long texts were cut).
 - The floating CarLink button now goes all the way to the left or right edge where you drop it. It used to stop well short of the driver's side to keep clear of CarPlay's dock, so a button you had parked next to the dock may now sit at the very edge; drag it back if it covers an icon (#130, reported by gongloo).
 - The floating panel's Dimmer levels (Off · 1 · 2 · 3) no longer spill out of their buttons on stereos with a larger font size (#130).

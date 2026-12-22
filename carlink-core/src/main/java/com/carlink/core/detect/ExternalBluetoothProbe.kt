@@ -378,7 +378,7 @@ object ExternalBluetoothProbe {
     internal fun reset() = synchronized(this) { cached = null; task = null; firstAt = 0L; lastAt = 0L }
 
     private fun deviceSources(app: Context) = Sources(
-        files = FileCheck { path -> File(path).exists() },
+        files = FileCheck { path -> !TboxAmbient.isStockSerialLink(path) && File(path).exists() },
         properties = PropertyReader(SystemProps::get),
         port = PortCheck(::checkPort),
         packages = PackageSource { installedApps(app) },

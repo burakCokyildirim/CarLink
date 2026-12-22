@@ -22,6 +22,16 @@ object TboxAmbient {
 
     fun isThisDevice(): Boolean = Build.MODEL == MODEL || Build.DEVICE == DEVICE
 
+    private const val STOCK_SERIAL_LINK = "/dev/rf_serial"
+
+    /**
+     * The box has two Bluetooth radios: Android's own ("QCOM-BTD") and a second chip ("TBOX Ambient")
+     * that the stock daemon sdsdk816 drives, with [STOCK_SERIAL_LINK] as its pseudo-terminal. CarLink
+     * uses Android's, where iPhones pair too, so the link must not count as "the phone needs the
+     * module" and block wireless CarPlay ([ExternalBluetoothProbe]). Seen on the box 2026-12-22.
+     */
+    fun isStockSerialLink(path: String): Boolean = path == STOCK_SERIAL_LINK && isThisDevice()
+
     /** UnifiedSettingsStore's file and one of the keys it writes at every save. */
     private const val SETTINGS = "carlink_unified"
     private const val KEY_SAVED_BEFORE = "manual_parked_video"

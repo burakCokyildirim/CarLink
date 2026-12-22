@@ -58,6 +58,15 @@ class TboxAmbientTest {
         assertFalse(CarLinkPreferences(app).startOnBoot)
     }
 
+    /** /dev/rf_serial belongs to the box's second Bluetooth chip; CarLink uses Android's own. */
+    @Test fun theSecondChipsSerialLinkDoesNotBlockWireless() {
+        assertFalse(TboxAmbient.isStockSerialLink("/dev/rf_serial"))
+        onTheBox()
+        assertTrue(TboxAmbient.isStockSerialLink("/dev/rf_serial"))
+        assertFalse(TboxAmbient.isStockSerialLink("/dev/zj_bt_serial"))
+        assertFalse(TboxAmbient.isStockSerialLink("/dev/auto_serial"))
+    }
+
     @Test fun anyOtherDeviceKeepsTheUpstreamDefaults() {
         assertFalse(TboxAmbient.applyDefaultsOnce(app))
         assertFalse(UnifiedSettingsStore(app).load().manualParkedVideo)
