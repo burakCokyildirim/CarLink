@@ -42,6 +42,7 @@ enum class CarBrand(val displayName: String, val profile: VehicleProfile = Vehic
     MERCEDES_BENZ("Mercedes-Benz", luxury = true),
     BMW("BMW", luxury = true),
     AUDI("Audi", luxury = true),
+    DS("DS", luxury = true),
     VOLVO("Volvo", luxury = true),
     LEXUS("Lexus", luxury = true),
 
