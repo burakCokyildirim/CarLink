@@ -610,7 +610,9 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
         com.carlink.core.core.LinkProblem.MIC_PRIVACY, com.carlink.core.core.LinkProblem.CAMERA_PRIVACY ->
             Intent(android.provider.Settings.ACTION_PRIVACY_SETTINGS)
         // Android's hotspot screen has no public action; this one opens it on AOSP and most skins.
-        com.carlink.core.core.LinkProblem.CAR_HOTSPOT_OFF -> Intent("android.settings.TETHER_SETTINGS")
+        com.carlink.core.core.LinkProblem.CAR_HOTSPOT_OFF ->
+            if (com.carlink.core.detect.TboxAmbient.wifiClosesHotspot(app)) fixIntent(com.carlink.core.core.LinkProblem.WIFI_OFF)
+            else Intent("android.settings.TETHER_SETTINGS")
         com.carlink.core.core.LinkProblem.OVERLAY -> Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
             android.net.Uri.parse("package:${app.packageName}"))
         // Android Auto's own settings screen (the one DiAuto's Self Mode opens); its version row unlocks developer settings.

@@ -51,6 +51,8 @@
     <string name="carlink_home_error_hotspot_details_body">Kablosuz bağlantı için araç hotspot’unun adı ve şifresi gerekir. Bir kez eklemeniz yeterli.</string>
     <string name="carlink_home_error_hotspot_off_title">Araç hotspot’u kapalı</string>
     <string name="carlink_home_error_hotspot_off_body">Bu ekranın hotspot’unu açın veya hotspot gerektirmeyen Wi-Fi Direct’i kullanın.</string>
+    <string name="carlink_home_error_hotspot_wifi_on_title">Kutunun Wi-Fi’sini kapatın</string>
+    <string name="carlink_home_error_hotspot_wifi_on_body">Wi-Fi’si açıkken kutu, iPhone’un bağlanacağı ağı açık tutamıyor. CarPlay için bu Wi-Fi gerekmez; internet iPhone’dan gelir.</string>
     <string name="carlink_home_error_hotspot_off_body_direct_crashes">Bu araç ekranı Wi-Fi Direct kullanılınca yeniden başlıyor; kablosuz bağlantı için hotspot’u gerekir. Hotspot’u açın veya USB kablosuyla bağlanın.</string>
     <string name="carlink_home_error_hotspot_off_body_no_direct">Bu ekranda Wi-Fi Direct yok; kablosuz bağlantı için hotspot’u gerekir. Hotspot’u açın veya USB kablosuyla bağlanın.</string>
     <string name="carlink_home_error_wifi_details_title">Wi-Fi şifrenizi ekleyin</string>

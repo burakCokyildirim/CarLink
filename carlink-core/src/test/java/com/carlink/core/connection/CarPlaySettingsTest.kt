@@ -38,6 +38,7 @@ class CarPlaySettingsTest {
         CarPlayHostIntegration.vehicleIntegrations = true
         com.shilapi.xcertplay.hud.ManualParkedVideo.offered = false
         com.shilapi.xcertplay.hud.ManualParkedVideo.enabled = false
+        com.shilapi.xcertplay.location.AndroidCarPlayLocationProvider.scansStallWireless = false
         CarPlaySettingsPolicy.appearance = { CarLinkAppearance.DARK }
     }
 
@@ -121,6 +122,15 @@ class CarPlaySettingsTest {
         assertFalse(com.shilapi.xcertplay.hud.ManualParkedVideo.allowed())
         com.shilapi.xcertplay.hud.ManualParkedVideo.enabled = true
         assertTrue(com.shilapi.xcertplay.hud.ManualParkedVideo.allowed())
+    }
+
+    /** Its Wi-Fi scans stall wireless CarPlay (2026-12-22), so there only GPS is asked for; other screens keep every source. */
+    @Test fun onlyTheBoxLimitsWirelessLocationToGps() {
+        CarPlaySettingsPolicy.apply(app, map())
+        assertFalse(com.shilapi.xcertplay.location.AndroidCarPlayLocationProvider.scansStallWireless)
+        org.robolectric.shadows.ShadowBuild.setModel("Bengal for arm64")
+        CarPlaySettingsPolicy.apply(app, map())
+        assertTrue(com.shilapi.xcertplay.location.AndroidCarPlayLocationProvider.scansStallWireless)
     }
 
     /** The board chip is DiPlay's I2C target only once its path is known; off goes back to the offline identity. */

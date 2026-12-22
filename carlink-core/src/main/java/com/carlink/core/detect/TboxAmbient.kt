@@ -1,6 +1,8 @@
 package com.carlink.core.detect
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import com.carlink.core.diagnostics.EventLog
 import com.carlink.core.settings.CarLinkPreferences
@@ -32,6 +34,22 @@ object TboxAmbient {
      */
     fun isStockSerialLink(path: String): Boolean = path == STOCK_SERIAL_LINK && isThisDevice()
 
+    /**
+     * The box is on a Wi-Fi network, so it cannot keep its hotspot open: the hotspot closes within a second, every
+     * time (2026-12-22). The stock receiver turns Wi-Fi off before it opens its hotspot; Android lets an app like
+     * CarLink not do that, so Home asks the driver.
+     */
+    fun wifiClosesHotspot(context: Context): Boolean {
+        if (!isThisDevice()) return false
+        val connectivity = context.applicationContext.getSystemService(ConnectivityManager::class.java) ?: return false
+        @Suppress("DEPRECATION") // The callback that replaces allNetworks answers later; this is asked at once.
+        return connectivity.allNetworks.any { network ->
+            connectivity.getNetworkCapabilities(network)?.let {
+                it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && !it.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+            } == true
+        }
+    }
+
     /** UnifiedSettingsStore's file and one of the keys it writes at every save. */
     private const val SETTINGS = "carlink_unified"
     private const val KEY_SAVED_BEFORE = "manual_parked_video"
@@ -50,6 +68,7 @@ object TboxAmbient {
         val store = UnifiedSettingsStore(app)
         store.save(store.load().copy(manualParkedVideo = true, useBoardMfi = true, boardMfiPath = MFI_BUS))
         CarLinkPreferences(app).startOnBoot = true
+        CarLinkPreferences(app).autoCarHotspot = true
         EventLog.add("CarLink", "Tbox Ambient defaults written")
         return true
     }

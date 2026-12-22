@@ -17,21 +17,29 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * Foreground Android location source for iAP2 LocationInformation.
  *
- * The freshest usable fix from GPS, fused, or network location is sent.
+ * The freshest usable fix from GPS, fused, or network location is sent (CarLink: GPS only where [scansStallWireless]).
  */
 class AndroidCarPlayLocationProvider(
     context: Context,
     private val preferredLocationAgeMillis: Long = DEFAULT_PREFERRED_LOCATION_AGE_MILLIS,
+    /**
+     * CarLink: false where only GPS may be asked for ([scansStallWireless]). Network and fused location at one
+     * update a second make Google Play services scan every Wi-Fi channel back to back (on a Tbox Ambient
+     * about 4 s of every 8.7 s), and the CarPlay link on the same radio stands still meanwhile.
+     */
+    private val wifiScansAllowed: Boolean = true,
 ) : Iap2LocationProvider {
     private val locationManager =
         context.applicationContext.getSystemService(LocationManager::class.java)
     private val stateLock = Any()
     private val preferredProviders = buildList {
         add(LocationManager.GPS_PROVIDER)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            add(LocationManager.FUSED_PROVIDER)
+        if (wifiScansAllowed) { // CarLink
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                add(LocationManager.FUSED_PROVIDER)
+            }
+            add(LocationManager.NETWORK_PROVIDER)
         }
-        add(LocationManager.NETWORK_PROVIDER)
     }.filter { it in locationManager.allProviders }
     private val latestFixes = ConcurrentHashMap<String, Location>()
     private val listener = object : LocationListener {
@@ -138,6 +146,9 @@ class AndroidCarPlayLocationProvider(
     }
 
     companion object {
+        /** CarLink: set by the app on a screen whose Wi-Fi scans were seen to stall wireless CarPlay. */
+        @Volatile var scansStallWireless = false
+
         private const val TAG = "CarPlayLocation"
         private const val UPDATE_INTERVAL_MILLIS = 1_000L
         private const val MIN_DISTANCE_METERS = 0f

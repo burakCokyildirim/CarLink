@@ -27,6 +27,7 @@ class TboxAmbientTest {
         assertTrue(first.useBoardMfi)
         assertEquals("/dev/i2c-0", first.boardMfiPath)
         assertTrue(CarLinkPreferences(app).startOnBoot)
+        assertTrue(CarLinkPreferences(app).autoCarHotspot)
     }
 
     @Test fun theDriversLaterChoicesStay() {
@@ -46,6 +47,22 @@ class TboxAmbientTest {
         assertFalse(HeadUnitDetector.looksLikeCarDisplay(app))
         onTheBox()
         assertTrue(HeadUnitDetector.looksLikeCarDisplay(app))
+    }
+
+    /** On the box 2026-12-22: joining the home Wi-Fi closed its hotspot, and with it CarPlay, every time. */
+    @Test fun aWifiNetworkTheBoxJoinedClosesItsHotspot() {
+        val connectivity = org.robolectric.Shadows.shadowOf(app.getSystemService(android.net.ConnectivityManager::class.java))
+        val network = org.robolectric.shadows.ShadowNetwork.newInstance(7)
+        connectivity.clearAllNetworks()
+        connectivity.addNetwork(network, null)
+        fun joined(transport: Int) = connectivity.setNetworkCapabilities(network, org.robolectric.shadows.ShadowNetworkCapabilities.newInstance()
+            .also { org.robolectric.Shadows.shadowOf(it).addTransportType(transport) })
+        joined(android.net.NetworkCapabilities.TRANSPORT_WIFI)
+        assertFalse(TboxAmbient.wifiClosesHotspot(app))
+        onTheBox()
+        assertTrue(TboxAmbient.wifiClosesHotspot(app))
+        joined(android.net.NetworkCapabilities.TRANSPORT_CELLULAR)
+        assertFalse(TboxAmbient.wifiClosesHotspot(app))
     }
 
     /** An update from a build that already saved settings: those are the driver's. */

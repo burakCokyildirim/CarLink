@@ -14,6 +14,7 @@ import com.carlink.core.detect.HeadUnitDetector
 import com.carlink.core.detect.StereoBluetooth
 import com.carlink.core.detect.KnownPhones
 import com.carlink.core.detect.PhoneClassifier
+import com.carlink.core.detect.TboxAmbient
 import com.carlink.core.diagnostics.EventLog
 import com.carlink.core.entry.UsbRouterActivity
 import com.carlink.core.settings.CarLinkPreferences
@@ -200,6 +201,10 @@ class DeviceEnvironment(
     // head unit's shell through the local ADB the driver approved; never prompts.
     override fun turnOnCarHotspot(done: (Boolean) -> Unit): Boolean {
         if (!preferences.autoCarHotspot) return false
+        if (TboxAmbient.wifiClosesHotspot(app)) {
+            EventLog.add("CarLink", "car hotspot: it cannot stay open while this box is on a Wi-Fi network")
+            return false
+        }
         if (!com.shilapi.xcertplay.network.CarHotspotTethering.permitted(app)) {
             EventLog.add("CarLink", "car hotspot: \"Modify system settings\" is not allowed")
             return false

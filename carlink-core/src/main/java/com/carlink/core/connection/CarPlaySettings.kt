@@ -20,6 +20,7 @@ import com.shilapi.xcertplay.hud.BydOemClusterHold
 import com.shilapi.xcertplay.media.MediaAudioBuffer
 import com.shilapi.xcertplay.media.HostAudio
 import com.shilapi.xcertplay.hud.BydOutputSettings
+import com.shilapi.xcertplay.location.AndroidCarPlayLocationProvider
 import com.shilapi.xcertplay.network.CarHotspotSettings
 import com.shilapi.xcertplay.orchestration.ManualHotspotValidation
 import com.shilapi.xcertplay.orchestration.WirelessHotspotMode
@@ -365,6 +366,8 @@ object CarPlaySettingsPolicy {
             BydOutputSettings.setVideoWhileParked(context, true)
         }
         BoardMfi.select(context, values.useBoardMfi, values.boardMfiPath)
+        // Measured on the box only; other screens keep DiPlay's location sources.
+        AndroidCarPlayLocationProvider.scansStallWireless = com.carlink.core.detect.TboxAmbient.isThisDevice()
         // Replace only a default label, so a name the driver typed in the CarPlay menu stays.
         if (AirPlayPersistence.loadOemLabel(context) in vehicle.replaceableOemLabels) {
             AirPlayPersistence.saveOemLabel(context, vehicle.oemLabel)

@@ -275,8 +275,9 @@ class SessionManager(
 
     /** Increases with every new session or stop; events from older sessions are ignored. */
     private var token = 0
-    /** The request that already tried to switch the car hotspot on: once per start, not per re-check. */
-    private var hotspotTriedFor: SessionRequest? = null
+    /** How often a request already tried to switch the car hotspot on, and whether the last try opened it. */
+    private data class HotspotTry(val request: SessionRequest, val count: Int, val opened: Boolean = false)
+    private var hotspotTry: HotspotTry? = null
     private var running: Engine? = null
     private var stopping = 0
     private val afterStop = ArrayDeque<() -> Unit>()
@@ -778,6 +779,7 @@ class SessionManager(
             else -> return
         }
         environment.autoConnectPaused = false
+        hotspotTry = null // the driver asked again: the hotspot gets its tries again
         start(request)
     }
 
@@ -791,6 +793,14 @@ class SessionManager(
     fun onSettingsChanged() {
         if (_state.value !is SessionState.Blocked) return
         note("settings changed; checking the blocked request again")
+        checkAgain()
+    }
+
+    /** This screen's own Wi-Fi went off: a hotspot it kept closed can open now (TboxAmbient.wifiClosesHotspot). */
+    fun onWifiOff() {
+        val s = _state.value as? SessionState.Blocked ?: return
+        if (s.turningOnHotspot || s.problems != listOf(Problem.CAR_HOTSPOT_OFF)) return
+        note("Wi-Fi is off; checking the car hotspot again")
         checkAgain()
     }
 
@@ -898,6 +908,16 @@ class SessionManager(
         if (name != r.phoneName) _state.value = s.copy(request = r.copy(phoneName = name))
     }
 
+    /**
+     * Once per start or lost connection, not per re-check; once more when it opened but is off again. The Tbox
+     * Ambient's hotspot closed 0.3 s after its first start when the box had just heard a foreign network's country
+     * (channel 169, 2026-12-22).
+     */
+    private fun mayOpenHotspot(request: SessionRequest): Boolean {
+        val last = hotspotTry?.takeIf { it.request === request } ?: return true
+        return last.opened && last.count < MAX_HOTSPOT_TRIES
+    }
+
     private fun labelled(address: String?, name: String?): String? = address?.let { environment.phoneLabel(it, name) } ?: name
 
     private fun decidePerfExperiments() {
@@ -989,20 +1009,26 @@ class SessionManager(
             note("${request.engine} blocked on ${where(path, request.selfMode)}: $problems")
             if (running == null) environment.onEngaged(null) // a path switch that ended here left the engine engaged
             _state.value = SessionState.Blocked(request, problems)
-            // The hotspot was the only thing missing: switch it on and start again (once per start).
-            if (problems == listOf(Problem.CAR_HOTSPOT_OFF) && hotspotTriedFor !== request) {
-                hotspotTriedFor = request
+            // The hotspot was the only thing missing: switch it on and start again (see mayOpenHotspot).
+            if (problems == listOf(Problem.CAR_HOTSPOT_OFF) && mayOpenHotspot(request)) {
+                val before = hotspotTry
+                val opening = HotspotTry(request, (before?.takeIf { it.request === request }?.count ?: 0) + 1)
+                hotspotTry = opening
                 // Home shows "Turning on the car hotspot…", not the error, while the switch runs.
                 _state.value = SessionState.Blocked(request, problems, turningOnHotspot = true)
                 val trying = environment.turnOnCarHotspot { on ->
                     main.post {
                         if (sessionToken != token || _state.value !is SessionState.Blocked) return@post
                         note(if (on) "car hotspot is on; starting again" else "could not switch the car hotspot on")
+                        hotspotTry = opening.copy(opened = on)
                         if (on) begin(request, paths, index, sessionToken, phase, notice, warm)
                         else _state.value = SessionState.Blocked(request, problems)
                     }
                 }
-                if (trying) note("switching the car hotspot on") else _state.value = SessionState.Blocked(request, problems)
+                if (trying) note("switching the car hotspot on") else {
+                    hotspotTry = before // nothing was tried, so it does not count
+                    _state.value = SessionState.Blocked(request, problems)
+                }
             }
             return
         }
@@ -1099,6 +1125,7 @@ class SessionManager(
                     profiles.recordSuccess(request, plan.path, took)
                 }
                 everConnected = true
+                hotspotTry = null
                 phoneAnswered = false
                 if (connectedSince == null) connectedSince = now
                 note("${plan.engine} connected on ${where(plan.path, plan.selfMode)} in $took ms")
@@ -1378,6 +1405,11 @@ class SessionManager(
     private fun failSession(a: Attempt, reason: FailureReason, detail: String?) {
         recordProjectionLoss()
         if (scheduleWirelessRecovery(a, reason, detail)) return
+        if (reason == FailureReason.WIFI_SETUP_FAILED && a.plan.path == WirelessPath.CAR_HOTSPOT &&
+            environment.preflight(a.request, a.plan.path) == listOf(Problem.CAR_HOTSPOT_OFF)) {
+            note("the car hotspot closed under this start; checking it again")
+            return replaceAttempt(a, a.index, SessionState.Phase.Starting, notice = null)
+        }
         if (reason in SILENT_PHONE_FAILURES && tryOtherPhone(a)) return
         note("${a.plan.engine} failed: $reason${detail?.let { " ($it)" } ?: ""}")
         // The engine's stop re-enumerates a USB phone; that attach must not restart the failed
@@ -1501,6 +1533,9 @@ class SessionManager(
         const val REJOIN_RECHECK_WINDOW_MILLIS = 4_000L
         const val REJOIN_RECHECK_MILLIS = 250L
         const val USB_GONE_GRACE_MILLIS = 3_500L
+
+        /** The car hotspot is switched on at most this often for one start. */
+        private const val MAX_HOTSPOT_TRIES = 2
 
         /** How long a phone may stay silent before Home says it is not answering (USB too). */
         const val NOT_ANSWERING_MILLIS = AdaptiveDeadlines.HINT_MILLIS

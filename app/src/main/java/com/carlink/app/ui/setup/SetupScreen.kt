@@ -104,7 +104,7 @@ import com.carlink.app.ui.home.NoticeLine
 import com.carlink.app.ui.home.failureCopy
 import com.carlink.app.ui.home.noticeIcon
 import com.carlink.app.ui.home.noticeText
-import com.carlink.app.ui.home.oneTapFix
+import com.carlink.app.ui.home.oneTapFixHere
 import com.carlink.app.ui.premium.Eyebrow
 import com.carlink.app.ui.premium.GlassButton
 import com.carlink.app.ui.premium.GlassCard
@@ -968,7 +968,7 @@ private fun ConnectControls(ui: SetupUi, actions: SetupActions, first: Modifier)
     val session = sessionOf(ui)
     val phone = ui.phone
     val problem = session?.takeIf { it.stage == LinkStage.FAILED }?.let(::knownProblem)
-    val fix = oneTapFix(problem)
+    val fix = oneTapFixHere(problem)
     fun missing(item: SetupItem) = ui.permissions.any { it.item == item && !it.granted } && item !in ui.declined
     val iphoneOnCable = ui.cable && (session?.engine == Engine.CARPLAY || ui.kind == PhoneKind.IPHONE)
     val vpnAsk = iphoneOnCable && missing(SetupItem.VPN)

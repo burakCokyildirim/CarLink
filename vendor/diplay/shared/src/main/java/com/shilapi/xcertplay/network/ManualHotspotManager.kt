@@ -115,13 +115,15 @@ class ManualHotspotManager(
                 ?: HotspotInterfaceBssid.read(selected.name))
         val connectionFrequency = if (companion) null else frequencyFromConnectionInfo()
         val scanFrequency = if (companion) null else frequencyFromScanResult(localInterface)
-        val channel = observedManualHotspotChannel(
+        val driverFrequency = HotspotDriverFrequency.read(selected.index) // CarLink
+        val channel = driverFrequency?.let(::wifiFrequencyMhzToChannel) ?: observedManualHotspotChannel( // CarLink
             apChannel = apConfiguration?.channel ?: 0,
             connectionFrequencyMHz = connectionFrequency,
             scanFrequencyMHz = scanFrequency,
             apFrequencyMHz = apConfiguration?.frequencyMHz,
         )
         val frequencyMHz = when {
+            driverFrequency != null -> driverFrequency // CarLink
             apConfiguration?.frequencyMHz != null -> apConfiguration.frequencyMHz
             connectionFrequency != null -> connectionFrequency
             scanFrequency != null -> scanFrequency

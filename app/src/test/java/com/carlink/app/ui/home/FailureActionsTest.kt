@@ -22,6 +22,13 @@ class FailureActionsTest {
             }
     }
 
+    /** The Tbox Ambient cannot open its hotspot while its own Wi-Fi is on: that switch is the fix, not the hotspot's. */
+    @Test fun aHotspotTheBoxsWifiKeepsClosedIsFixedAtTheWifiSwitch() {
+        assertEquals(R.string.carlink_home_fix_open_wifi, oneTapFix(LinkProblem.CAR_HOTSPOT_OFF, wifiClosesHotspot = true)!!.first)
+        assertEquals(R.string.carlink_home_fix_open_hotspot, oneTapFix(LinkProblem.CAR_HOTSPOT_OFF)!!.first)
+        assertEquals(oneTapFix(LinkProblem.BLUETOOTH_OFF), oneTapFix(LinkProblem.BLUETOOTH_OFF, wifiClosesHotspot = true))
+    }
+
     @Test fun useWifiDirectIsNeverOfferedWhereItIsMissingOrRestartsTheStereo() {
         for (problem in LinkProblem.entries + listOf(null)) for (path in listOf(null, WirelessPath.CAR_HOTSPOT, WirelessPath.SAME_WIFI))
             for (repair in listOf(true, false)) for (other in listOf(true, false)) for (blocked in listOf(true, false)) {

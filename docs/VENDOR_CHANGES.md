@@ -317,3 +317,30 @@ gets them; the app manifest adds only `HomeActivity` and CarLink's UI entries.
 CarLink side: `UnifiedSettings.manualParkedVideo`, `useBoardMfi`, `boardMfiPath`; Settings › Car › AI box;
 `connection/BoardMfi.kt` finds the chip on a readable `/dev/i2c-N` (0x10/0x11) in the background and
 sets DiPlay's MFi target to `I2C` once found (the offline identity stays the fallback until then).
+
+## TBox fork: its own hotspot, and a faster and steadier wireless link
+
+Measured on the box on 2026-12-22, wireless CarPlay, app pages scrolled for 35 to 60 s per run. Its display runs at 30 Hz.
+
+| Link | Longest gap in the picture | Freezes over 100 ms |
+| --- | --- | --- |
+| Wi-Fi Direct, network location on (as before) | 500 to 1976 ms, then the link dropped | not counted |
+| Its hotspot, Wi-Fi off | 60 to 120 ms | 0 to 1 |
+| Its hotspot, Wi-Fi on but not joined, three scans | 263 ms | 13 |
+| Its hotspot, Wi-Fi joins a known network | hotspot closes, CarPlay ends (every time) | |
+
+Time to the first picture from a closed app: 15 to 16 s before, 10.3 and 12.9 s over the hotspot alone, 4.2 to 6.4 s with
+the changes below when the iPhone has to join, 3.5 and 3.7 s when it is still on the hotspot. No effect was measured from
+the mirror to a computer (scrcpy), from direct video output (152 against 150 ms from finger to screen) or from asking
+the iPhone for 30 instead of 60 frames, which put fewer frames on the screen (1651 against 1786 in 60 s).
+
+| Where | Hook | Why |
+| --- | --- | --- |
+| `shared/.../network/TetheringManagerStart.kt` (new); `PlatformTetheringStart.kt` (`start`, `// CarLink`) | On Android 11 and newer the hotspot is started through `TetheringManager` with "Modify system settings"; every refusal is thrown, so the ADB start stays the fallback | DiPlay could start it only up to Android 10, or through ADB, which this box does not offer to its own apps. The stock receiver starts it the same way. |
+| `shared/.../network/HotspotDriverFrequency.kt` (new); `ManualHotspotManager.kt` (`start`, `// CarLink`) | The hotspot's channel is read from the Wi-Fi driver (nl80211) and sent to the iPhone; null where Android denies the socket (SELinux enforcing), then "auto" as before | The iPhone was told "auto" and searched all channels: 3.3 and 3.8 s from the start message to its first connection, now 1.2 to 3.6 s (median 1.9). |
+| `shared/.../mfi/CachedCertificateAuthenticator.kt` (new); `MfiAuthenticationClient.kt` (`MfiAuthenticator.authenticationFailed`), `Iap2MfiAuthenticationClient.kt` (`run` calls it on every failure), `CarPlayController.kt` (`openLinuxMfi`), each `// CarLink` | A board chip's certificate is kept in memory, read in the background while Bluetooth connects, and dropped after any failed authentication | The box's I2C bus needs 1.4 s for it, and one connection read it up to three times. |
+| `shared/.../location/AndroidCarPlayLocationProvider.kt` (`wifiScansAllowed`, `scansStallWireless`, set by `CarPlaySettingsPolicy.apply` on this box), `common/.../CarPlayHostActivity.kt` (its `carLocation`), each `// CarLink` | GPS only while CarPlay runs wirelessly on this box | Network and fused location at 1 Hz made Google Play services search every channel for 46 % of the session. |
+
+CarLink side: `SessionManager` opens a hotspot that closed again (the box's first channel can be refused after it heard a
+foreign network), `TboxAmbient.wifiClosesHotspot` and Home's "Turn this box's Wi-Fi off". `scripts/tbox/hotspot.py` sets
+the box up; the numbers come from the engine's `video stats` lines and `dumpsys SurfaceFlinger --latency`.

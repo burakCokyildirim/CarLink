@@ -393,14 +393,23 @@ internal fun rememberProblemFix(vm: CarLinkViewModel): (LinkProblem) -> Unit {
 }
 
 /** The label and icon of [problem]'s one-tap fix (a switch, a permission, a system screen), or null when it has none. */
-internal fun oneTapFix(problem: LinkProblem?): Pair<Int, Int>? = when (problem) {
+internal fun oneTapFix(problem: LinkProblem?, wifiClosesHotspot: Boolean = false): Pair<Int, Int>? = when (problem) {
     LinkProblem.BLUETOOTH_OFF, LinkProblem.WIFI_OFF -> R.string.carlink_home_fix_turn_on to R.drawable.carlink_ic_check
     LinkProblem.PERMISSIONS, LinkProblem.OVERLAY, LinkProblem.VPN_CONSENT -> R.string.carlink_home_fix_allow to R.drawable.carlink_ic_check
     LinkProblem.LOCATION_OFF, LinkProblem.MIC_PRIVACY, LinkProblem.CAMERA_PRIVACY -> R.string.carlink_home_fix_open_settings to R.drawable.carlink_ic_settings
     LinkProblem.SAME_WIFI_NOT_JOINED -> R.string.carlink_home_fix_open_wifi to R.drawable.carlink_ic_wifi
-    LinkProblem.CAR_HOTSPOT_OFF -> R.string.carlink_home_fix_open_hotspot to R.drawable.carlink_ic_wifi
+    LinkProblem.CAR_HOTSPOT_OFF ->
+        (if (wifiClosesHotspot) R.string.carlink_home_fix_open_wifi else R.string.carlink_home_fix_open_hotspot) to R.drawable.carlink_ic_wifi
     else -> null
 }
+
+/** [oneTapFix] on this screen (see TboxAmbient.wifiClosesHotspot). */
+@Composable
+internal fun oneTapFixHere(problem: LinkProblem?): Pair<Int, Int>? = oneTapFix(problem, wifiClosesHotspotHere())
+
+@Composable
+internal fun wifiClosesHotspotHere(): Boolean =
+    com.carlink.core.detect.TboxAmbient.wifiClosesHotspot(androidx.compose.ui.platform.LocalContext.current)
 
 @Composable
 private fun SwitchPhoneDialog(phoneName: String, running: Engine?, newEngine: Engine, newTransport: Transport,
@@ -595,6 +604,8 @@ internal fun failureCopy(link: LinkState, network: com.carlink.app.ui.NetworkPre
         return stringResource(R.string.carlink_home_error_wifi_other_title, isolate(saved)) to
             stringResource(R.string.carlink_home_error_wifi_other_body, isolate(joined), isolate(saved))
     }
+    if (link.problem == LinkProblem.CAR_HOTSPOT_OFF && wifiClosesHotspotHere())
+        return stringResource(R.string.carlink_home_error_hotspot_wifi_on_title) to stringResource(R.string.carlink_home_error_hotspot_wifi_on_body)
     val (title, copyBody) = failureCopyRes(link.problem, link.engine, androidAutoBlocked)
     // A screen with no Wi-Fi Direct (#11): the hotspot is the only wireless way, so don't offer Wi-Fi Direct.
     val body = when {

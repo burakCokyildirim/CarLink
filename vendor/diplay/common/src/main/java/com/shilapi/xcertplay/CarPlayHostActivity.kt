@@ -5843,6 +5843,11 @@ open class CarPlayHostActivity : ComponentActivity() {
         if (airPlayConfig.callAtCallRate != requestedConfig.callAtCallRate) {
             appendLog("Calls at the call's own rate: wired only, not offered over Wi-Fi")
         }
+        // CarLink: network location scans every Wi-Fi channel, which can stall a wireless session on the same radio.
+        val carLocation = {
+            AndroidCarPlayLocationProvider(this, wifiScansAllowed =
+                config.transport != CarPlayTransport.WIRELESS || !AndroidCarPlayLocationProvider.scansStallWireless)
+        }
         val locationProvider: Iap2LocationProvider? =
             when {
                 !config.locationReportingEnabled -> null
@@ -5855,11 +5860,11 @@ open class CarPlayHostActivity : ComponentActivity() {
                         log = ::appendLog,
                     )
                 config.identification.vehicleSpeedEnabled -> VehicleSpeedLocationProvider(
-                    AndroidCarPlayLocationProvider(this),
+                    carLocation(),
                     com.shilapi.xcertplay.hud.BydNavigationOutputs.wheelSpeed(applicationContext),
                     log = ::appendLog,
                 )
-                else -> AndroidCarPlayLocationProvider(this)
+                else -> carLocation()
             }
         appendLog(
             "Starting CarPlay controller at ${size.width}x${size.height} -> " +

@@ -368,6 +368,109 @@ class SessionManagerTest {
         assertEquals(1, env.hotspotTries)
     }
 
+    /** Tbox Ambient 2026-12-22: the first channel it picked was refused, and its hotspot closed 0.3 s after it opened. */
+    @Test fun aHotspotThatClosesRightAfterItOpenedIsSwitchedOnOnceMore() {
+        problems = { _, _ -> listOf(Problem.CAR_HOTSPOT_OFF) }
+        env.hotspotAvailable = true
+        val m = manager()
+        m.connect("AA:BB", PhoneKind.IPHONE, "iPhone"); idle()
+        env.hotspotDone!!(true); idle()
+        assertEquals(2, env.hotspotTries)
+        assertTrue((m.state.value as SessionState.Blocked).turningOnHotspot)
+        problems = { _, _ -> emptyList() }
+        env.hotspotDone!!(true); idle()
+        assertEquals(1, starts.size)
+    }
+
+    @Test fun aHotspotThatKeepsClosingIsNotReopenedForever() {
+        problems = { _, _ -> listOf(Problem.CAR_HOTSPOT_OFF) }
+        env.hotspotAvailable = true
+        val m = manager()
+        m.connect("AA:BB", PhoneKind.IPHONE, "iPhone"); idle()
+        repeat(4) { env.hotspotDone!!(true); idle() }
+        assertEquals(2, env.hotspotTries)
+        assertFalse((m.state.value as SessionState.Blocked).turningOnHotspot)
+    }
+
+    /** Tbox Ambient on a Wi-Fi network: nothing was tried, so turning that Wi-Fi off still gets the hotspot opened. */
+    @Test fun aHotspotThatCouldNotBeTriedYetIsOpenedOnceWifiIsOff() {
+        problems = { _, _ -> listOf(Problem.CAR_HOTSPOT_OFF) }
+        val m = manager()
+        m.connect("AA:BB", PhoneKind.IPHONE, "iPhone"); idle()
+        assertEquals(0, env.hotspotTries)
+        env.hotspotAvailable = true
+        m.onWifiOff(); idle()
+        assertEquals(1, env.hotspotTries)
+        assertTrue((m.state.value as SessionState.Blocked).turningOnHotspot)
+        // Still opening it: the same news again changes nothing.
+        m.onWifiOff(); idle()
+        assertEquals(1, env.hotspotTries)
+    }
+
+    @Test fun wifiGoingOffLeavesOtherProblemsAlone() {
+        problems = { _, _ -> listOf(Problem.LOCATION_OFF) }
+        val m = manager()
+        m.onWifiOff(); idle()
+        assertEquals(SessionState.Idle, m.state.value)
+        m.connect("AA:BB", PhoneKind.IPHONE, "iPhone"); idle()
+        val before = notes.size
+        m.onWifiOff(); idle()
+        assertEquals(before, notes.size)
+    }
+
+    @Test fun tryAgainSwitchesTheHotspotOnAgain() {
+        problems = { _, _ -> listOf(Problem.CAR_HOTSPOT_OFF) }
+        env.hotspotAvailable = true
+        val m = manager()
+        m.connect("AA:BB", PhoneKind.IPHONE, "iPhone"); idle()
+        env.hotspotDone!!(false); idle()
+        m.retry(); idle()
+        assertEquals(2, env.hotspotTries)
+        assertTrue((m.state.value as SessionState.Blocked).turningOnHotspot)
+    }
+
+    /** Tbox Ambient 2026-12-22: it joined its home Wi-Fi, which closed its hotspot under the start. */
+    @Test fun aHotspotThatClosedUnderTheStartIsNamedAndOpenedAgain() {
+        paths = listOf(WirelessPath.CAR_HOTSPOT)
+        env.hotspotAvailable = true
+        val m = manager()
+        m.connect("AA:BB", PhoneKind.IPHONE, "iPhone"); idle()
+        problems = { _, _ -> listOf(Problem.CAR_HOTSPOT_OFF) }
+        carPlay.emit(AdapterEvent.Failed(FailureReason.WIFI_SETUP_FAILED, "the car hotspot is off")); idle()
+        assertEquals(listOf(Problem.CAR_HOTSPOT_OFF), (m.state.value as SessionState.Blocked).problems)
+        assertEquals(1, env.hotspotTries)
+        problems = { _, _ -> emptyList() }
+        env.hotspotDone!!(true); idle()
+        assertEquals(2, starts.size)
+    }
+
+    @Test fun aFailedWifiSetupWithTheHotspotOpenStaysThatFailure() {
+        paths = listOf(WirelessPath.CAR_HOTSPOT)
+        val m = manager()
+        m.connect("AA:BB", PhoneKind.IPHONE, "iPhone"); idle()
+        carPlay.emit(AdapterEvent.Failed(FailureReason.WIFI_SETUP_FAILED)); idle()
+        assertEquals(FailureReason.WIFI_SETUP_FAILED, (m.state.value as SessionState.Failed).reason)
+    }
+
+    /** A long drive may lose the hotspot more than once. */
+    @Test fun aConnectionThatWorkedGivesTheHotspotItsTriesBack() {
+        paths = listOf(WirelessPath.CAR_HOTSPOT)
+        env.hotspotAvailable = true
+        val m = manager()
+        m.connect("AA:BB", PhoneKind.IPHONE, "iPhone"); idle()
+        repeat(4) { loss ->
+            carPlay.emit(AdapterEvent.Connected); idle()
+            advance(70_000)
+            problems = { _, _ -> listOf(Problem.CAR_HOTSPOT_OFF) }
+            carPlay.emit(AdapterEvent.Failed(FailureReason.LINK_TOO_WEAK)); idle()
+            advance(10_000)
+            assertEquals(loss + 1, env.hotspotTries)
+            problems = { _, _ -> emptyList() }
+            env.hotspotDone!!(true); idle()
+        }
+        assertEquals(5, starts.size)
+    }
+
     @Test fun aSettingsChangeChecksABlockedRequestAgain() { // tablet 2026-10-20: stuck on "Add your Wi-Fi password"
         problems = { _, _ -> listOf(Problem.SAME_WIFI_DETAILS) }
         val m = manager()
