@@ -74,7 +74,8 @@ object TboxAmbient {
         prefs.edit().putBoolean(KEY_DEFAULTS_APPLIED, true).apply()
         if (app.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE).contains(KEY_SAVED_BEFORE)) return false
         val store = UnifiedSettingsStore(app)
-        store.save(store.load().copy(manualParkedVideo = true, useBoardMfi = true, boardMfiPath = MFI_BUS))
+        store.save(store.load().copy(manualParkedVideo = true, useBoardMfi = true))
+        store.saveBoardMfiPath(MFI_BUS)
         CarLinkPreferences(app).startOnBoot = true
         CarLinkPreferences(app).autoCarHotspot = true
         EventLog.add("CarLink", "Tbox Ambient defaults written")

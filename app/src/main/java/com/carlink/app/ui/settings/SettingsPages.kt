@@ -23,6 +23,7 @@ import com.carlink.app.ui.premium.IonButton
 import com.carlink.app.ui.theme.RenderingMode
 import com.carlink.app.ui.theme.ThemeMode
 import com.carlink.app.ui.theme.UiProfileMode
+import com.carlink.core.connection.BoardMfi
 import com.carlink.core.core.Engine
 import com.carlink.core.settings.AdvancedSetting
 import com.carlink.core.settings.Applies
@@ -311,12 +312,13 @@ private fun LazyListScope.carPage(ui: SettingsUi, actions: SettingsActions, open
         }
     }
     if (ui.isByd) item("battery") { BatteryGroup(ui, actions, openSheet) }
-    item("ai_box") { AiBoxGroup(u, actions) }
+    item("ai_box") { AiBoxGroup(ui, actions) }
 }
 
 /** Fork: parked video without a gear (DiPlay #562) and the board's MFi chip, for an AI box such as a TBox. */
 @Composable
-private fun AiBoxGroup(u: com.carlink.core.settings.UnifiedSettings, actions: SettingsActions) {
+private fun AiBoxGroup(ui: SettingsUi, actions: SettingsActions) {
+    val u = ui.unified
     SettingsGroup(stringResource(R.string.carlink_settings_group_ai_box)) {
         SwitchRow(stringResource(R.string.carlink_settings_manual_parked_video), u.manualParkedVideo,
             { on -> actions.update { it.copy(manualParkedVideo = on) } },
@@ -329,11 +331,20 @@ private fun AiBoxGroup(u: com.carlink.core.settings.UnifiedSettings, actions: Se
         GroupDivider()
         SwitchRow(stringResource(R.string.carlink_settings_board_mfi), u.useBoardMfi,
             { on -> actions.update { it.copy(useBoardMfi = on, boardMfiPath = if (on) it.boardMfiPath else "") } },
-            description = when {
-                !u.useBoardMfi -> stringResource(R.string.carlink_settings_board_mfi_off)
-                u.boardMfiPath.isBlank() -> stringResource(R.string.carlink_settings_board_mfi_searching)
-                else -> stringResource(R.string.carlink_settings_board_mfi_found, u.boardMfiPath)
-            })
+            description = boardMfiDetail(u, ui.boardMfi))
+    }
+}
+
+@Composable
+private fun boardMfiDetail(u: com.carlink.core.settings.UnifiedSettings, search: BoardMfi.Search): String {
+    val path = (search as? BoardMfi.Search.Found)?.path ?: u.boardMfiPath
+    return when {
+        !u.useBoardMfi -> stringResource(R.string.carlink_settings_board_mfi_off)
+        // Before the saved path: a chip that stopped answering was looked for again.
+        search == BoardMfi.Search.NotFound -> stringResource(R.string.carlink_settings_board_mfi_not_found)
+        search == BoardMfi.Search.NoAccess -> stringResource(R.string.carlink_settings_board_mfi_no_access)
+        path.isNotBlank() -> stringResource(R.string.carlink_settings_board_mfi_found, path)
+        else -> stringResource(R.string.carlink_settings_board_mfi_searching)
     }
 }
 

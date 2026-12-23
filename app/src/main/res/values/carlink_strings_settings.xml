@@ -195,9 +195,11 @@
     <string name="carlink_settings_youdash_mode">YouDash mode</string>
     <string name="carlink_settings_youdash_mode_detail">CarPlay is told this screen plays no video, so YouDash can open its own window. The iPhone\'s other video apps do not play here meanwhile, and CarLink cannot stop YouDash while the car moves: use it only when parked. Changing this reconnects CarPlay.</string>
     <string name="carlink_settings_board_mfi">Use this device\'s MFi chip</string>
-    <string name="carlink_settings_board_mfi_searching">Searching the I2C buses; the next connection uses the chip once it is found.</string>
-    <string name="carlink_settings_board_mfi_found">Signs CarPlay with the chip on %1$s.</string>
-    <string name="carlink_settings_board_mfi_off">CarPlay signs with the built-in identity.</string>
+    <string name="carlink_settings_board_mfi_searching">Looking for the chip…</string>
+    <string name="carlink_settings_board_mfi_not_found">No chip answered on the I2C buses CarLink may open, so CarPlay can only sign with CarLink\'s own files. Turn this off and on to look again.</string>
+    <string name="carlink_settings_board_mfi_no_access">CarLink can\'t open this device\'s I2C buses (/dev/i2c-N), so CarPlay can only sign with CarLink\'s own files. The app needs read and write access to them.</string>
+    <string name="carlink_settings_board_mfi_found">Found the chip on %1$s. CarPlay signs with it.</string>
+    <string name="carlink_settings_board_mfi_off">For devices with Apple\'s authentication chip on their board, such as some AI boxes. Off: CarPlay signs with CarLink\'s own files.</string>
     <string name="carlink_settings_location">Send car location</string>
     <string name="carlink_settings_location_detail">Share the car’s GPS with the phone for steadier directions</string>
     <string name="carlink_settings_byd">Directions on HUD and dashboard</string>

@@ -33,7 +33,7 @@ class TboxAmbientTest {
     @Test fun theDriversLaterChoicesStay() {
         onTheBox()
         TboxAmbient.applyDefaultsOnce(app)
-        UnifiedSettingsStore(app).let { it.save(it.load().copy(manualParkedVideo = false, boardMfiPath = "/dev/i2c-3")) }
+        UnifiedSettingsStore(app).let { it.save(it.load().copy(manualParkedVideo = false)); it.saveBoardMfiPath("/dev/i2c-3") }
         CarLinkPreferences(app).startOnBoot = false
         assertFalse(TboxAmbient.applyDefaultsOnce(app))
         assertFalse(UnifiedSettingsStore(app).load().manualParkedVideo)
@@ -80,7 +80,7 @@ class TboxAmbientTest {
     /** An update from a build that already saved settings: those are the driver's. */
     @Test fun settingsSavedBeforeThisVersionStay() {
         onTheBox()
-        UnifiedSettingsStore(app).let { it.save(it.load().copy(manualParkedVideo = false, useBoardMfi = true, boardMfiPath = "/dev/i2c-3")) }
+        UnifiedSettingsStore(app).let { it.save(it.load().copy(manualParkedVideo = false, useBoardMfi = true)); it.saveBoardMfiPath("/dev/i2c-3") }
         assertFalse(TboxAmbient.applyDefaultsOnce(app))
         assertFalse(UnifiedSettingsStore(app).load().manualParkedVideo)
         assertEquals("/dev/i2c-3", UnifiedSettingsStore(app).load().boardMfiPath)

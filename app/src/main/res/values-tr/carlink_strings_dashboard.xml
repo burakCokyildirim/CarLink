@@ -168,6 +168,8 @@
     <string name="carlink_home_error_not_joined_body">Wi-Fi bilgilerini aldı ama ağa katılmadı. iPhone Ayarları’nda Wi-Fi’nin açık olduğunu kontrol edip tekrar deneyin. Kablo, Wi-Fi olmadan da çalışır.</string>
     <string name="carlink_home_error_car_wifi_title">Bu ekran Wi-Fi bağlantısını başlatamadı</string>
     <string name="carlink_home_error_car_wifi_body">Burada Wi-Fi’yi kapatıp açın, sonra tekrar deneyin. USB kablosu Wi-Fi olmadan da çalışır.</string>
+    <string name="carlink_home_error_mfi_chip_title">Bu cihazın MFi çipi yanıt vermiyor</string>
+    <string name="carlink_home_error_mfi_chip_body">CarPlay bu cihazın kendi çipiyle oturum açıyor ve çip yanıt vermiyor. Cihazı yeniden başlatın ya da Ayarlar › Araç › AI box › Bu cihazın MFi çipini kullan seçeneğini kapatın. iPhone’unuzda sorun yok.</string>
     <string name="carlink_home_error_auth_failed_title">CarPlay oturum açamadı</string>
     <string name="carlink_home_error_auth_failed_body">CarPlay’in kimlik denetimi bu ekranda başarısız oldu. Tekrar deneyin veya kabloyla takın. Android Auto etkilenmez.</string>
     <string name="carlink_home_error_refused_body_direct">Tekrar deneyin. Sürerse telefonda Wi-Fi’yi kapatıp açın veya kabloyla takın.</string>

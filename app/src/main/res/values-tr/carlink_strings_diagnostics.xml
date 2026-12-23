@@ -316,6 +316,7 @@
     <string name="carlink_diag_problem_usb">USB bağlantısı kurulamadı</string>
     <string name="carlink_diag_problem_blocked">Bir izin veya anahtar eksikti</string>
     <string name="carlink_diag_problem_auth">CarPlay kimlik doğrulaması başarısız</string>
+    <string name="carlink_diag_problem_mfi_chip">Bu cihazın MFi çipi yanıt vermedi</string>
     <string name="carlink_diag_problem_engine">Motor durdu</string>
     <string name="carlink_diag_problem_slow_reaching">Geç yanıt verdi</string>
     <string name="carlink_diag_problem_slow_handshake">El sıkışma yavaş</string>

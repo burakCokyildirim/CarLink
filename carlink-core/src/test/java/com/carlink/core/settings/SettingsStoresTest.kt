@@ -47,6 +47,7 @@ class SettingsStoresTest {
             micGainDb = 9,
             androidAutoBack = false,
             youDashMode = true,
+            useBoardMfi = true,
         )
         UnifiedSettingsStore(app).save(settings)
         // A new instance reads what the old one wrote.

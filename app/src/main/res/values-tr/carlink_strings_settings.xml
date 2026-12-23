@@ -190,8 +190,10 @@
     <string name="carlink_settings_youdash_mode">YouDash modu</string>
     <string name="carlink_settings_youdash_mode_detail">CarPlay’e bu ekranın video oynatmadığı söylenir; böylece YouDash kendi penceresini açabilir. Bu sırada iPhone’un diğer video uygulamaları burada oynamaz. CarLink, araç hareket ederken YouDash’i durduramaz: yalnızca park hâlinde kullanın. Değiştirince CarPlay yeniden bağlanır.</string>
     <string name="carlink_settings_board_mfi">Bu cihazın MFi çipini kullan</string>
-    <string name="carlink_settings_board_mfi_searching">I2C hatları taranıyor; çip bulununca sonraki bağlantıda kullanılır.</string>
-    <string name="carlink_settings_board_mfi_found">CarPlay, %1$s üzerindeki çiple imzalanıyor.</string>
+    <string name="carlink_settings_board_mfi_searching">Çip aranıyor…</string>
+    <string name="carlink_settings_board_mfi_found">Çip %1$s üzerinde bulundu. CarPlay onunla imzalanıyor.</string>
+    <string name="carlink_settings_board_mfi_not_found">CarLink\'in açabildiği I2C hatlarında yanıt veren çip yok; CarPlay yalnızca CarLink\'in kendi dosyalarıyla imzalanabilir. Yeniden aramak için kapatıp aç.</string>
+    <string name="carlink_settings_board_mfi_no_access">CarLink bu cihazın I2C hatlarını (/dev/i2c-N) açamıyor; CarPlay yalnızca CarLink\'in kendi dosyalarıyla imzalanabilir. Uygulamanın okuma ve yazma izni gerekir.</string>
     <string name="carlink_settings_board_mfi_off">CarPlay, yerleşik kimlikle imzalanıyor.</string>
     <string name="carlink_settings_location">Araç konumunu gönder</string>
     <string name="carlink_settings_location_detail">Daha kararlı yol tarifi için aracın GPS’ini telefonla paylaş</string>
