@@ -301,4 +301,10 @@
     <string name="carlink_home_diagnostics_sub">Bağlantı kontrollerini çalıştır</string>
     <string name="carlink_home_dock_diagnostics_value">Kontroller</string>
     <string name="carlink_home_dock_settings_value">Tüm ayarlar</string>
+    <string name="carlink_home_error_decoder_title">Bu ekran görüntüyü gösteremedi</string>
+    <string name="carlink_home_error_decoder_body">Telefon bağlandı, ama bu ekranın video çözücüsü görüntüyü oynatamadı. Ayarlar’da Görüntü’yü Otomatik veya Hafif yapıp yeniden deneyin.</string>
+    <string name="carlink_home_error_external_bt_denied_body">Bu aracın Bluetooth’u ayrı bir modül ve Android, uygulamaların o modülün Bluetooth soketine erişmesini engelliyor; bu yüzden CarPlay ve Android Auto onun üzerinden kablosuz başlayamaz. Telefonunuzu USB kablosuyla bağlayın ya da telefonunuz bu ekranın kendi Bluetooth’uyla eşleştirilmişse onu kullanın.</string>
+    <string name="carlink_home_error_external_bt_carplay_denied_body">Bu aracın Bluetooth’u ayrı bir modül ve Android, uygulamaların o modülün Bluetooth soketine erişmesini engelliyor; bu yüzden CarPlay onun üzerinden kablosuz başlayamaz. iPhone’unuzu USB kablosuyla bağlayın ya da iPhone’unuz bu ekranın kendi Bluetooth’uyla eşleştirilmişse onu kullanın.</string>
+    <string name="carlink_home_cable_only_denied_body">Kablosuz bağlantı için telefonunuzun bu ekranın kendi Bluetooth’uyla konuşması gerekir. Bu araçta o ayrı bir modül ve Android, uygulamaların o modülün Bluetooth soketine erişmesini engelliyor; USB kablosuyla bağlayın\u00A0— CarPlay veya Android Auto kendiliğinden başlar.</string>
+    <string name="carlink_notice_retry_decoder">Yeniden deneniyor: bu ekran görüntüyü gösteremedi</string>
 </resources>

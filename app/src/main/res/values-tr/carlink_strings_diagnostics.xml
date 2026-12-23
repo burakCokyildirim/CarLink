@@ -265,14 +265,11 @@
     <string name="carlink_about_components">Bileşenler</string>
     <string name="carlink_about_read_agpl">GNU Affero General Public License v3</string>
     <string name="carlink_about_read_gpl">GNU General Public License v3</string>
-    <string name="carlink_about_read_bydmate">PolyForm Noncommercial License 1.0.0 (BYD HUD simgeleri)</string>
     <string name="carlink_about_full_texts">Lisansların tam metinleri</string>
     <string name="carlink_about_text_unavailable">Bu derlemede lisans metni yok.</string>
 
     <string name="carlink_about_lic_diplay">GNU GPL v3. shilapi’nin xcertplay projesinin (GNU GPL v3) değiştirilmiş sürümü.</string>
     <string name="carlink_about_lic_diauto">GNU AGPL v3. Open Headunit ve Michael A. Reid telif hakkı bildirimlerini korur.</string>
-    <string name="carlink_about_lic_bydmate_name">BYD HUD manevra simgeleri</string>
-    <string name="carlink_about_lic_bydmate">Telif hakkı AndyShaman (BYDMate, github.com/AndyShaman/BYDMate). PolyForm Noncommercial License 1.0.0. Bu görseller CarLink’in lisansı kapsamında değildir. Kaynak proje bunları bağışçı (donor) varlıklar olarak tanımlar; asıl kaynakları bağımsız olarak doğrulanmamıştır.</string>
     <string name="carlink_about_lic_ffmpeg">GNU LGPL v2.1 veya üstü. 64 bit ARM’de yazılımsal HEVC kod çözme.</string>
     <string name="carlink_about_lic_libusb">GNU LGPL v2.1 veya üstü.</string>
     <string name="carlink_about_lic_speex">BSD tarzı 3 maddeli lisans. Xiph.Org Foundation ve katkıda bulunanlar.</string>
@@ -281,7 +278,7 @@
     <string name="carlink_about_lic_glide">BSD, kısmen MIT ve Apache License 2.0.</string>
     <string name="carlink_about_lic_slf4j">MIT lisansı.</string>
     <string name="carlink_about_lic_apache_name">Apache License 2.0</string>
-    <string name="carlink_about_lic_apache">Material Symbols, AndroidX, Jetpack Compose, Material Components, Kotlin, Conscrypt, ZXing, JmDNS, DexMaker, Shizuku API ve libsu.</string>
+    <string name="carlink_about_lic_apache">Material Symbols (BYD HUD manevra simgeleri de bunlardan uyarlandı), AndroidX, Jetpack Compose, Material Components, Kotlin, Conscrypt, ZXing, JmDNS, DexMaker, Shizuku API ve libsu.</string>
     <string name="carlink_about_lic_others">Her kitaplık özgün bildirimlerini korur. Bağımlılıkların tam listesi, kaynak kodunun derleme dosyalarındadır.</string>
 
     <!-- Credits sheet -->
@@ -289,7 +286,6 @@
     <string name="carlink_about_credit_diauto">Android Auto motoru, shihabal3amri. Open Headunit ve katkıda bulunanların projesinin bağımsız bir çatalı.</string>
     <string name="carlink_about_credit_openheadunit">Eski adı Headunit Revived. © 2025 André Rinas ve katkıda bulunanlar.</string>
     <string name="carlink_about_credit_headunit">Android Auto için ilk yazılımsal araç ekranı. © 2011–2015 Michael A. Reid. GNU AGPL v3.</string>
-    <string name="carlink_about_credit_bydmate">BYD HUD manevra simgeleri. Telif hakkı AndyShaman.</string>
     <string name="carlink_about_credit_symbols">Simgeler: Google, Apache License 2.0.</string>
     <!-- Diagnostics › Phones: each known phone's connection record (SessionManager.health). -->
     <string name="carlink_diag_phones">Telefonlar</string>
@@ -345,4 +341,9 @@
     </plurals>
     <string name="carlink_diag_checks_show">Göster</string>
     <string name="carlink_diag_checks_hide">Gizle</string>
+    <string name="carlink_diag_stereo_bt_external_denied_body">Bulundu: %1$s. Modülün Bluetooth soketi var, ama Android uygulamaların onu kullanmasını engelliyor; bu yüzden kablosuz CarPlay ve Android Auto bu araçta onun üzerinden başlayamaz. USB kablosu çalışır.</string>
+    <string name="carlink_diag_competing_zlink_body">%1$s, telefonunuzun Bluetooth, USB veya Wi-Fi Direct bağlantısını CarLink’ten önce alabilir. Aracın zLink’i, telefon takılınca USB bağlantısını kendine alır: onu duraklatın. Ayarlar › Bağlantı’dan yeniden açabilirsiniz.</string>
+    <string name="carlink_diag_pause_zlink">zLink’i duraklat</string>
+    <string name="carlink_about_read_apache">Apache License 2.0</string>
+    <string name="carlink_diag_problem_decoder">Ekran görüntüyü gösteremedi</string>
 </resources>

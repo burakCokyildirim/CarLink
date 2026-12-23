@@ -113,8 +113,6 @@
     <string name="carlink_settings_picture_best_detail">En net, saniyede 60 kare. Hızlı bir araç ekranı gerekir.</string>
     <string name="carlink_settings_picture_balanced_detail">Net, saniyede 30 kare. Eski araç ekranlarını yormaz.</string>
     <string name="carlink_settings_picture_light_detail">Yavaş Wi-Fi veya eski donanım için düşük çözünürlük.</string>
-    <string name="carlink_settings_interface_size">Arayüz boyutu</string>
-    <string name="carlink_settings_interface_size_detail">CarPlay ve Android Auto’da simge ve yazı boyutu</string>
     <string name="carlink_settings_size_small">Küçük</string>
     <string name="carlink_settings_size_medium">Orta</string>
     <string name="carlink_settings_size_large">Büyük</string>
@@ -366,7 +364,7 @@
     <string name="carlink_restore_title">Ayarlar geri yüklensin mi?</string>
     <string name="carlink_restore_body">CarLink ayarlarının yerini bu yedektekiler alır (%1$s). Telefonlarınız ve eşleştirmeleri olduğu gibi kalır.</string>
     <string name="carlink_restore_body_dated">CarLink ayarlarının yerini yedektekiler alır (%1$s, yedek tarihi: %2$s). Telefonlarınız ve eşleştirmeleri olduğu gibi kalır.</string>
-    <string name="carlink_restore_passwords_kept">Yedekte Wi-Fi şifresi yok: burada kayıtlı olanlar korunur.</string>
+    <string name="carlink_restore_passwords_kept">Yedekte Wi-Fi şifresi yok: burada kayıtlı bir ağ şifresini korur, yeni bir ağ şifresini sorar.</string>
     <plurals name="carlink_restore_count">
         <item quantity="one">%d ayar</item>
         <item quantity="other">%d ayar</item>
@@ -378,7 +376,7 @@
     <string name="carlink_restore_error_ok">Tamam</string>
     <!-- Concept E Settings (ui/settings/SettingsPages.kt). -->
     <string name="carlink_settings_applies_now">Hemen geçerli olur</string>
-    <string name="carlink_settings_advanced_intro">Deneyimli sürücüler için. “Hemen geçerli olur” yazmıyorsa değişiklikler sonraki bağlantıda uygulanır. Burada ayarlanan görüntü veya boyut değeri, Görüntü ya da Arayüz boyutu ayarını Özel yapar.</string>
+    <string name="carlink_settings_advanced_intro">Deneyimli sürücüler için. “Hemen geçerli olur” yazmıyorsa değişiklikler sonraki bağlantıda uygulanır. Burada ayarlanan görüntü veya boyut değeri Görüntü, CarPlay boyutu ya da Android Auto boyutu ayarını Özel yapar.</string>
     <string name="carlink_settings_advanced_connection">Wi-Fi Direct kanalı, iPhone şarjı, araç hotspot’u, root modu</string>
     <string name="carlink_settings_advanced_sound">Ses gecikmesi, arama sesi, ses akışları, arabellek, mikrofon</string>
     <string name="carlink_settings_advanced_car">Oturum menüsü hareketi, döner kumanda, medya tuşları, Geri tuşu</string>
@@ -404,4 +402,13 @@
     <string name="carlink_settings_level_louder">Daha yüksek</string>
     <string name="carlink_settings_backup_restore">Yedekle ve geri yükle</string>
     <string name="carlink_settings_backup_restore_detail">Bu ayarları dosyaya kaydet veya dosyadan yükle</string>
+    <string name="carlink_settings_carplay_size">CarPlay boyutu</string>
+    <string name="carlink_settings_carplay_size_detail">CarPlay’deki simge ve yazıların boyutu</string>
+    <string name="carlink_settings_android_auto_size">Android Auto boyutu</string>
+    <string name="carlink_settings_android_auto_size_detail">Android Auto’daki simge ve yazıların boyutu</string>
+    <string name="carlink_settings_audio_delay_very_high">Çok yüksek</string>
+    <string name="carlink_settings_pause_zlink">Aracın zLink’ini duraklat</string>
+    <string name="carlink_settings_pause_zlink_detail">zLink, telefon takılınca USB bağlantısını kendine alır ve kablolu CarPlay kopar. Bu ayar zLink’e kendi duraklatma komutunu gönderir; zLink yeniden başlatmadan sonra da duraklatılmış kalır. zLink’i geri istiyorsanız CarLink’i kaldırmadan önce bunu kapatın. Hemen geçerli olur.</string>
+    <string name="carlink_settings_act_as_zlink">Araca karşı zLink gibi davran</string>
+    <string name="carlink_settings_act_as_zlink_detail">CarPlay sürerken CarLink, aracın telefonla kendi Bluetooth bağlantısını keser; böylece aracın arama ekranı CarPlay’in üstüne çıkmaz. CarPlay bitince yeniden bağlar. Araçta zLink yüklüyse, CarPlay’in zLink gibi çalıştığını da araca bildirir; bu sayede direksiyondaki ses ve arama tuşları CarPlay’e gidebilir. Hemen geçerli olur.</string>
 </resources>

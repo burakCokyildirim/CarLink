@@ -6,7 +6,6 @@ import android.os.SystemClock
 import android.provider.Settings
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.andrerinas.openheadunit.aap.AapProjectionActivity
 import com.carlink.core.core.Engine
 import com.carlink.core.core.LinkStage
 import com.carlink.core.core.LinkState
@@ -31,7 +30,6 @@ import com.carlink.core.settings.isValid
 import com.carlink.core.settings.matchedTo
 import com.carlink.app.ui.theme.ThemeMode
 import com.carlink.app.ui.theme.UiProfileMode
-import com.shilapi.xcertplay.CarPlayHostActivity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -84,6 +82,14 @@ data class ConnectionPrefs(
      * does not support as phones, e.g. a Samsung tablet, it is off and Self Mode can only fail.
      */
     val androidAutoCanRunCar: Boolean = false,
+    /** The stereo's zLink is installed and enabled: Settings › Connection offers to pause it. */
+    val zLinkInstalled: Boolean = false,
+    /** "Pause the stereo's zLink" (CarLinkPreferences.pauseZLink). */
+    val pauseZLink: Boolean = false,
+    /** An FYT unit with MainServer: Settings › Connection offers "Act as zLink for the stereo". */
+    val zLinkBridgeOffered: Boolean = false,
+    /** "Act as zLink for the stereo" (CarLinkPreferences.actAsZLink, on by default). */
+    val actAsZLink: Boolean = true,
 )
 
 /** Home's "Run Android Auto on this screen": the switch is on, Android Auto is here, and Home is idle. */
@@ -126,7 +132,13 @@ data class HomeState(
     val connectedSince: Long?,
     /** UI only: the kinds of phone plugged in by USB right now, for "Plugged in (USB)" labels. */
     val usbKinds: Set<PhoneKind> = emptySet(),
-)
+) {
+    /**
+     * [defaultPhone], unless the session runs the other engine: a phone without a name in an Android Auto
+     * session was shown as the driver's iPhone (#97).
+     */
+    val usualPhone: PairedPhone? get() = defaultPhone?.takeIf { link.engine == null || it.kind.engine == link.engine }
+}
 
 /**
  * The single source of truth for every CarLink screen. Screens read the StateFlows and call
@@ -291,8 +303,9 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
      * take it live (the switcher's rules: CarPlay up to the width it started with, Android Auto on a turning screen).
      */
     fun setInterfaceSizeLive(size: com.carlink.core.settings.InterfaceSize) {
-        updateSettings { it.copy(interfaceSize = size) }
-        when (link.value.engine) {
+        val engine = link.value.engine
+        updateSettings { it.withSize(engine, size) }
+        when (engine) {
             Engine.CARPLAY -> com.carlink.core.connection.CarPlaySettingsPolicy.widthMm(size)
                 ?.let { com.shilapi.xcertplay.CarPlayHostIntegration.setInterfaceSizeLive(it) }
             Engine.ANDROID_AUTO -> com.carlink.core.connection.aa.AaLiveSize.request(app,
@@ -419,7 +432,7 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
             return session.retry()
         }
         val state = link.value
-        val phone = home.value.phones.firstOrNull { it.name == state.phoneName } ?: home.value.defaultPhone
+        val phone = home.value.phones.firstOrNull { PhonesRepository.isSessionPhone(it, state) } ?: home.value.usualPhone
         when {
             state.transport == Transport.USB && state.engine != null ->
                 connectUsb(if (state.engine == Engine.CARPLAY) PhoneKind.IPHONE else PhoneKind.ANDROID)
@@ -455,14 +468,12 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
     /** The screen in front (CarLinkApp writes it): an update offer waits off Setup, Settings and Diagnostics. */
     val route = MutableStateFlow(Route.HOME)
 
-    /** Bring the running engine's projection back to the front. */
+    /** The display CarLink's own screen is on (HomeActivity writes it). */
+    var homeDisplayId: Int? = null
+
+    /** Bring the running engine's projection back to the front, where CarLink is. */
     fun returnToProjection() {
-        val intent = when (link.value.engine) {
-            Engine.CARPLAY -> Intent(app, CarPlayHostActivity::class.java)
-            Engine.ANDROID_AUTO -> Intent(app, AapProjectionActivity::class.java)
-            null -> return
-        }
-        app.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+        link.value.engine?.let { ProjectionReturn.open(app, it, homeDisplayId) }
     }
 
     /** Re-reads phones, permissions and the network path (Home calls this on resume). */
@@ -552,6 +563,19 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
     fun saveCarHotspot(ssid: String, password: String) = saveCarHotspot(com.carlink.core.settings.WifiDetails(ssid, password))
 
     /**
+     * An Advanced picture value replaces the Picture preset: Custom from now on. From Automatic, its
+     * current choice is stored in both engines first (#126: Custom kept DiPlay's stale 100 % / HEVC from an
+     * earlier preset, a black screen). The seed goes on [EngineWrites]' queue, where the edit and every
+     * later one are submitted after it; true when it was queued.
+     */
+    fun overridePicture(): Boolean {
+        val fromAutomatic = _unified.value.picture == com.carlink.core.settings.Picture.AUTOMATIC
+        updateSettings { it.copy(picture = com.carlink.core.settings.Picture.CUSTOM) }
+        if (fromAutomatic) com.carlink.core.connection.EngineWrites.submit { Connection.keepAutomaticPicture(app) }
+        return fromAutomatic
+    }
+
+    /**
      * Saves a change to the unified settings and writes it into both engines. A blocked start
      * checks again, so a password or connection type the driver just gave takes effect at once.
      */
@@ -562,7 +586,8 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
         if (next == _unified.value) return
         val before = _unified.value
         _unified.value = next
-        unifiedStore.save(next)
+        // Against the copy shown: it may predate the stereo's reported driving side (not a choice of the old one).
+        unifiedStore.save(next, shown = before)
         // One switch for both engines (#115): DiPlay's battery setting follows it before the next CarPlay start.
         if (_vehicle.value.profile == com.carlink.core.settings.VehicleProfile.BYD_DILINK && (before.shareBattery != next.shareBattery || before.chargingPlugs != next.chargingPlugs)) {
             // Off the main thread: DiPlay's setters commit() to disk.
@@ -677,7 +702,9 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
     fun forgetAndRepair(phone: PairedPhone) {
         val current = link.value
         val busy = current.isActive
-        if (busy && current.phoneName == phone.name) session.disconnect()
+        // Ending a session on a guess is too heavy: with two same-named phones and a cable
+        // session, forgetting either one leaves the cable session running.
+        if (busy && PhonesRepository.isCertainlySessionPhone(phone, home.value.phones, current)) session.disconnect()
         session.forgetPhone(phone.address)
         phonesRepository.forget(phone.address)
         _priorityPhone.value = priorityStore.address
@@ -737,6 +764,18 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /** "Pause the stereo's zLink": sends zLink its own pause (on) or resume (off) command at once. */
+    fun setPauseZLink(on: Boolean) {
+        com.carlink.core.connection.ZLinkPause.setPaused(app, on)
+        _connection.value = readConnection()
+    }
+
+    /** "Act as zLink for the stereo" (FYT units): withdraws at once when off, announces a running CarPlay session when on. */
+    fun setActAsZLink(on: Boolean) {
+        com.carlink.core.connection.FytZLinkBridge.setEnabled(app, on)
+        _connection.value = readConnection()
+    }
+
     /** Root mode: turning it on asks the root manager once and grants everything setup asks for. */
     fun setRootMode(on: Boolean) {
         preferences.rootMode = on
@@ -758,9 +797,18 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    /** Applies a checked settings backup (Settings › General › Restore) and refreshes every screen's view of it. */
-    fun restoreSettings(backup: com.carlink.app.ui.settings.SettingsBackup.Backup) {
-        com.carlink.app.ui.settings.SettingsBackup.applyPreferences(app, backup)
+    /**
+     * Applies a checked settings backup (Settings › General › Restore) and refreshes every screen's view of it.
+     * [writeAdvanced] writes the engine values (blocking IPC to ":aa"); it runs off the main thread right after the
+     * preferences, so everything is written before the refresh and before [done].
+     */
+    fun restoreSettings(backup: com.carlink.app.ui.settings.SettingsBackup.Backup, writeAdvanced: () -> Unit = {},
+                        done: () -> Unit = {}) = viewModelScope.launch {
+        // Two commit()s to disk and the engine writes: off the main thread.
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.carlink.app.ui.settings.SettingsBackup.applyPreferences(app, backup)
+            writeAdvanced()
+        }
         backup.carBrand?.let(::setCarBrand)
         _unified.value = unifiedStore.load()
         _display.value = readDisplay()
@@ -769,6 +817,9 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
         refreshNetwork()
         session.onSettingsChanged()
         com.carlink.core.diagnostics.EventLog.add("CarLink", "settings restored from a backup (${backup.count} values)")
+        if (backup.skipped.isNotEmpty()) com.carlink.core.diagnostics.EventLog.add("CarLink",
+            "${backup.skipped.size} values from the backup were left out: ${backup.skipped.joinToString()}")
+        done()
     }
 
     fun setFloatingSwitcher(on: Boolean) {
@@ -814,7 +865,11 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
         androidAutoCanRunCar = runCatching {
             app.packageManager.queryIntentActivities(
                 Intent("com.google.android.gms.carsetup.START_DUPLEX").setPackage(ANDROID_AUTO_PACKAGE), 0).isNotEmpty()
-        }.getOrDefault(false))
+        }.getOrDefault(false),
+        zLinkInstalled = com.carlink.core.connection.ZLinkPause.installed(app), pauseZLink = preferences.pauseZLink,
+        zLinkBridgeOffered = com.carlink.core.detect.HeadUnitDetector.isFyt &&
+            com.carlink.core.connection.FytZLinkBridge.mainServerPresent(app),
+        actAsZLink = preferences.actAsZLink)
 
     fun setAndroidAutoOnScreen(on: Boolean) {
         preferences.androidAutoOnScreen = on

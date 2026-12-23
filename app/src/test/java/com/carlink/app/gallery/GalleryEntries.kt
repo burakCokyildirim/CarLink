@@ -331,9 +331,12 @@ private fun settingsEntries(): List<GalleryEntry> = listOf(
         SettingsContent(settingsPreviewUi(paused = true), SettingsPreviewActions, onBack = {},
             startCategory = SettingsCategory.CONNECTION)
     },
-    // A ZLink-type app found: the way to turn it off sits on Connection.
+    // An FYT unit with the stereo's zLink (its pause switch), the zLink stand-in and another vendor app (its app info).
     GalleryEntry("settings", "connection-other-app") {
-        SettingsContent(settingsPreviewUi().copy(otherProjectionApps = listOf("ZLink")), SettingsPreviewActions, onBack = {},
+        val ui = settingsPreviewUi()
+        SettingsContent(ui.copy(otherProjectionApps = listOf("Car Link"),
+            connection = ui.connection.copy(zLinkInstalled = true, pauseZLink = true, zLinkBridgeOffered = true)),
+            SettingsPreviewActions, onBack = {},
             startCategory = SettingsCategory.CONNECTION)
     },
     GalleryEntry("settings", "connection-advanced") {

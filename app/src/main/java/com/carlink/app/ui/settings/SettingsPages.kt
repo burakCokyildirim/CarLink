@@ -104,10 +104,24 @@ private fun LazyListScope.connectionPage(ui: SettingsUi, actions: SettingsAction
         }
     }
     // A vendor projection app that takes the phone first (ZLink, FYT's Car Link): the way to turn it off.
-    if (ui.otherProjectionApps.isNotEmpty()) item("other-apps") {
+    // The stereo's zLink is paused with its own command; its app info usually cannot disable it. On an FYT
+    // unit CarLink can stand in for zLink towards the stereo (wheel voice and call keys).
+    if (ui.otherProjectionApps.isNotEmpty() || c.zLinkInstalled || c.zLinkBridgeOffered) item("other-apps") {
         SettingsGroup(stringResource(R.string.carlink_settings_group_other_apps)) {
-            LinkRow(stringResource(R.string.carlink_settings_other_apps_title, ui.otherProjectionApps.joinToString(", ")),
-                actions::openOtherProjectionApp, stringResource(R.string.carlink_settings_other_apps_detail), external = true)
+            if (c.zLinkInstalled) {
+                SwitchRow(stringResource(R.string.carlink_settings_pause_zlink), c.pauseZLink, actions::setPauseZLink,
+                    description = stringResource(R.string.carlink_settings_pause_zlink_detail))
+            }
+            if (c.zLinkBridgeOffered) {
+                if (c.zLinkInstalled) GroupDivider()
+                SwitchRow(stringResource(R.string.carlink_settings_act_as_zlink), c.actAsZLink, actions::setActAsZLink,
+                    description = stringResource(R.string.carlink_settings_act_as_zlink_detail))
+            }
+            if (ui.otherProjectionApps.isNotEmpty()) {
+                if (c.zLinkInstalled || c.zLinkBridgeOffered) GroupDivider()
+                LinkRow(stringResource(R.string.carlink_settings_other_apps_title, ui.otherProjectionApps.joinToString(", ")),
+                    actions::openOtherProjectionApp, stringResource(R.string.carlink_settings_other_apps_detail), external = true)
+            }
         }
     }
     item("wireless") {
@@ -213,8 +227,11 @@ private fun LazyListScope.displayPage(ui: SettingsUi, actions: SettingsActions, 
     // One place for size: the phone's interface, CarLink's text, and what kind of screen this is.
     item("size") {
         SettingsGroup(stringResource(R.string.carlink_settings_group_size)) {
-            ChoiceRow(stringResource(R.string.carlink_settings_interface_size), interfaceSizeLabel(u.interfaceSize),
-                { openSheet(SheetKey.of(EssentialSheet.INTERFACE_SIZE)) }, description = stringResource(R.string.carlink_settings_interface_size_detail))
+            ChoiceRow(stringResource(R.string.carlink_settings_carplay_size), interfaceSizeLabel(u.interfaceSize),
+                { openSheet(SheetKey.of(EssentialSheet.INTERFACE_SIZE)) }, description = stringResource(R.string.carlink_settings_carplay_size_detail))
+            GroupDivider()
+            ChoiceRow(stringResource(R.string.carlink_settings_android_auto_size), interfaceSizeLabel(u.androidAutoSize),
+                { openSheet(SheetKey.of(EssentialSheet.ANDROID_AUTO_SIZE)) }, description = stringResource(R.string.carlink_settings_android_auto_size_detail))
             GroupDivider()
             SegmentedRow(stringResource(R.string.carlink_settings_carlink_size), carLinkScales.map { it to carLinkScaleLabel(it) },
                 nearestScale(d.interfaceScale), actions::setInterfaceScale, description = stringResource(R.string.carlink_settings_carlink_size_detail))

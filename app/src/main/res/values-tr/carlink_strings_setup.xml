@@ -171,4 +171,6 @@
     <string name="carlink_setup_finish_body">Bunlar bekleyebilir ama her biri CarLink’i daha akıcı yapar. Her biri tek dokunuş.</string>
     <string name="carlink_setup_finish_card">Kurulumu tamamla (%1$d)</string>
     <string name="carlink_setup_finish_card_detail">Atladığınız izinleri verin</string>
+    <string name="carlink_setup_other_app_zlink_body">%1$s, telefon takılınca USB bağlantısını kendine alır. Buradan duraklatın; Ayarlar › Bağlantı’dan yeniden açabilirsiniz.</string>
+    <string name="carlink_setup_other_app_pause">%1$s uygulamasını duraklat</string>
 </resources>

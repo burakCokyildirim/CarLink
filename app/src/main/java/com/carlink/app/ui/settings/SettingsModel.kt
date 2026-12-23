@@ -118,6 +118,10 @@ interface SettingsActions {
     fun restoreSettings() {}
     /** Android's app info of the first of [SettingsUi.otherProjectionApps], to disable or stop it. */
     fun openOtherProjectionApp() {}
+    /** "Pause the stereo's zLink" (connection/ZLinkPause): sends zLink its pause or resume command at once. */
+    fun setPauseZLink(on: Boolean) {}
+    /** "Act as zLink for the stereo" (FYT units, connection/FytZLinkBridge). */
+    fun setActAsZLink(on: Boolean) {}
     /** An Advanced view is open (true) or closed: the engines' values are read only while one is. */
     fun engineRowsVisible(visible: Boolean) {}
 }
@@ -173,7 +177,7 @@ internal val SettingsCategory.selectedIcon: Int
 
 /** The bottom sheets Settings opens; saved by [key] so a rotation keeps the sheet open. */
 internal enum class EssentialSheet {
-    CONNECTION_METHOD, CAR_HOTSPOT, SAME_WIFI, PICTURE, INTERFACE_SIZE, DAY_NIGHT, NIGHT_START, NIGHT_END,
+    CONNECTION_METHOD, CAR_HOTSPOT, SAME_WIFI, PICTURE, INTERFACE_SIZE, ANDROID_AUTO_SIZE, DAY_NIGHT, NIGHT_START, NIGHT_END,
     DRIVING_SIDE, SOUND, AUDIO_DELAY, APPEARANCE, LAYOUT, CARLINK_SIZE, RENDERING, CAR_BRAND, WHEEL_KEYS,
     MEDIA_LEVEL, NAVIGATION_LEVEL, CALL_LEVEL, CALL_STREAM, MIC_GAIN,
     /** Media, directions and call levels together. */
@@ -203,7 +207,16 @@ internal fun engineRows(category: SettingsCategory, tier: Tier): List<Pair<Engin
 /** The label of an Advanced row's current value, or null when it is not known yet. */
 internal fun advancedValueLabel(setting: AdvancedSetting, value: String?): String? {
     val control = setting.control as? Control.Choice ?: return null
-    return value?.let { v -> control.options.firstOrNull { it.value == v }?.label ?: v }
+    return value?.let { v -> control.labelOf(v) ?: v }
+}
+
+/** An Advanced choice's options, plus its current value when that is a valid one off the list (a Custom width). */
+internal fun advancedOptions(control: Control.Choice, current: String?): List<com.carlink.core.settings.SettingOption> {
+    if (current == null || control.options.any { it.value == current }) return control.options
+    val label = control.offList?.invoke(current) ?: return control.options
+    val all = control.options + com.carlink.core.settings.SettingOption(current, label)
+    // Numbers (widths) stay in order, so the custom one sits between its neighbours.
+    return if (all.all { it.value.toIntOrNull() != null }) all.sortedBy { it.value.toInt() } else all
 }
 
 // ---- Labels -------------------------------------------------------------------------------
@@ -268,6 +281,7 @@ internal fun audioDelayLabel(delay: AudioDelay): String = stringResource(
         AudioDelay.LOW -> R.string.carlink_settings_audio_delay_low
         AudioDelay.NORMAL -> R.string.carlink_settings_audio_delay_normal
         AudioDelay.HIGH -> R.string.carlink_settings_audio_delay_high
+        AudioDelay.VERY_HIGH -> R.string.carlink_settings_audio_delay_very_high
     },
 )
 
