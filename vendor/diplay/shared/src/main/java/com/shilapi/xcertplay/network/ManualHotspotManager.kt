@@ -115,7 +115,11 @@ class ManualHotspotManager(
                 ?: HotspotInterfaceBssid.read(selected.name))
         val connectionFrequency = if (companion) null else frequencyFromConnectionInfo()
         val scanFrequency = if (companion) null else frequencyFromScanResult(localInterface)
-        val driverFrequency = HotspotDriverFrequency.read(selected.index) // CarLink
+        val driver = HotspotDriver.read(selected.index) // CarLink
+        val driverFrequency = driver?.frequencyMHz // CarLink
+        // CarLink: the iPhone must be sent to the network that is really there, whatever name was saved.
+        val sentSsid = HotspotDriver.nameToSend(driver, expectedSsid, companion)
+        if (sentSsid != expectedSsid) onDiagnostic("Manual hotspot sends another name than the saved one; using its own")
         val channel = driverFrequency?.let(::wifiFrequencyMhzToChannel) ?: observedManualHotspotChannel( // CarLink
             apChannel = apConfiguration?.channel ?: 0,
             connectionFrequencyMHz = connectionFrequency,
@@ -154,7 +158,7 @@ class ManualHotspotManager(
         }
         val observedBandLabel = wifiBandLabel(apConfiguration?.band)
         return WirelessHotspotInfo(
-            ssid = expectedSsid,
+            ssid = sentSsid, // CarLink
             passphrase = passphrase,
             security = security,
             channel = channel,

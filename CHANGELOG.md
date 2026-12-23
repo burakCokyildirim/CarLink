@@ -11,6 +11,7 @@ is what the in-app update popup shows.
 - Home has a Video switch in the bar along the bottom, in one tap, also during CarPlay without reconnecting. It no longer looks at the car's speed: video follows the switch alone. Diagnostics is at the foot of Settings.
 - CarPlay over Same Wi-Fi connects on routers that offer WPA2 and WPA3 together. The iPhone was told WPA3 and then never opened the connection.
 - Tbox: CarPlay over the box's hotspot now also starts while the box uses the iPhone's shared internet (Personal Hotspot). Only a Wi-Fi network on a channel the hotspot cannot use still has to be turned off.
+- Changing the car hotspot's name in CarLink no longer breaks wireless CarPlay where Android does not let CarLink rename the hotspot itself: the iPhone is sent to the name the hotspot really uses (where the Wi-Fi driver may be asked, as on the Tbox).
 - YouDash mode (Settings › Car › AI box, off by default): CarPlay is told this screen plays no video, so that iOS can give YouDash its own window. Changing it reconnects CarPlay; the Video switch rests meanwhile.
 - With the floating switcher off, "Switch to …?" no longer opens over CarPlay or Android Auto either; Home asks.
 - CarLink is in Turkish on a Turkish system, English otherwise.
