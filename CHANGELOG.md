@@ -9,6 +9,8 @@ is what the in-app update popup shows.
 - The board's MFi chip is chosen before CarLink checks CarPlay's authentication. A build without an offline identity stayed on "authentication files missing" before the chip was ever tried; when the chip is found while such a start is blocked, the start goes ahead by itself.
 - One phone can be marked with a star (Home and Phones): it connects first when several are near. When nobody's Bluetooth is connected yet, CarLink tries it first and, if it does not answer, the other known phone once. A phone that arrives takes over an automatic start nobody answered; a running CarPlay session is never cut, CarLink only offers the switch on Home.
 - Home has a Video switch in the bar along the bottom, in one tap, also during CarPlay without reconnecting. It no longer looks at the car's speed: video follows the switch alone. Diagnostics is at the foot of Settings.
+- CarPlay over Same Wi-Fi connects on routers that offer WPA2 and WPA3 together. The iPhone was told WPA3 and then never opened the connection.
+- Tbox: CarPlay over the box's hotspot now also starts while the box uses the iPhone's shared internet (Personal Hotspot). Only a Wi-Fi network on a channel the hotspot cannot use still has to be turned off.
 - YouDash mode (Settings › Car › AI box, off by default): CarPlay is told this screen plays no video, so that iOS can give YouDash its own window. Changing it reconnects CarPlay; the Video switch rests meanwhile.
 - With the floating switcher off, "Switch to …?" no longer opens over CarPlay or Android Auto either; Home asks.
 - CarLink is in Turkish on a Turkish system, English otherwise.

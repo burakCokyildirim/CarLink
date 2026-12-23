@@ -73,7 +73,7 @@ After a pull, run `python3 scripts/resource_collisions.py` and the build and tes
 
 | File | Change | Why |
 |---|---|---|
-| `shared/.../network/ExistingWifiManager.kt` (`existingWifiIap2Security`, `// CarLink`), `shared/.../transport/Iap2WirelessControlClient.kt` (log) | Same Wi-Fi sends the observed security in 0x5703: SAE → WPA3 transition, otherwise WPA2 as before; the 0x5703 log line carries `security=`; the unsupported-type message no longer says WPA2 only | The iPhone was always told WPA2, so on a WPA3 (SAE) router it left its network to join one that did not match and never connected (Galaxy Tab S9, 2026-12-01). Transition rather than WPA3-only: the scan capabilities that tell them apart need the location permission, and the tablet's own SAE join proves the router accepts SAE. |
+| `shared/.../network/ExistingWifiManager.kt` (`existingWifiIap2Security`, `joinedCapabilities`, `// CarLink`), `shared/.../transport/Iap2WirelessControlClient.kt` (log) | Same Wi-Fi names WPA3 in 0x5703 only when the joined router's scan entry offers no WPA2 (no `PSK`) or is on 6 GHz; a WPA2/WPA3 router, or one not in the scan list, is sent as WPA2; the 0x5703 log line carries `security=`; the unsupported-type message no longer says WPA2 only | Told WPA2 about a WPA3 (SAE) router, the iPhone left its network and never connected (Galaxy Tab S9, 2026-12-01). Told WPA3 transition about a `RSN-PSK+SAE` router it stayed on the network, answered mDNS both ways, but never opened the AirPlay connection; told WPA2 it did so 0.1-1.3 s after StartSession (Tbox Ambient, iPhone, alternating tries with `debug.carlink.iap2.sec`, 2026-12-23). What a WPA3-only router needs is still unverified. |
 | `shared/.../transport/Iap2WirelessControlClient.kt` (`Iap2DebugProbe`, `Iap2WirelessCarPlayEndpoint.securityOverride`/`securityWire`/`wifiConfigLine`), `orchestration/CarPlayController.kt` (endpoint build) | **Debug-only probe**: with FLAG_DEBUGGABLE and the Existing Wi-Fi backend, system properties `debug.carlink.iap2.sec` (raw 0-255 security in 0x5703 and 0x4301), `debug.carlink.iap2.omitbssid` (1 = no BSSID) and `debug.carlink.iap2.channel` (raw channel) override what is sent; one `iap2 tx=0x5703 security=<n> (override=..) bssid=.. channel=..` line per 0x5703 in all builds. Release builds ignore the properties | Finds empirically what an iPhone accepts on a WPA3-only router (3/4 are unverified guesses). Remove once the value is known. Tests: `Iap2DebugProbeTest`. |
 | `common/build.gradle.kts` | `project(":shared")` → `project(":carplay-shared")` | Module renamed in CarLink's settings. |
 | `common/build.gradle.kts` (`compileSdk` 37 → 37.1, `// CarLink`) | `release(37) { minorApiLevel = 1 }` | CarLink's Compose BOM 2026.11.01 (Compose 1.13, Material 3 1.5) needs compileSdk 37.1 in every module that uses it; this module shares the app's Compose libraries. |
@@ -328,7 +328,10 @@ Measured on the box on 2026-12-22, wireless CarPlay, app pages scrolled for 35 t
 | Wi-Fi Direct, network location on (as before) | 500 to 1976 ms, then the link dropped | not counted |
 | Its hotspot, Wi-Fi off | 60 to 120 ms | 0 to 1 |
 | Its hotspot, Wi-Fi on but not joined, three scans | 263 ms | 13 |
-| Its hotspot, Wi-Fi joins a known network | hotspot closes, CarPlay ends (every time) | |
+| Its hotspot, Wi-Fi joins the home network on channel 52 | hotspot closes, CarPlay ends (every time) | |
+| Its hotspot, Wi-Fi joined to the same iPhone's Personal Hotspot (both on channel 40), three runs, 2026-12-23 | 67, 200 and 67 ms | 0, 2 and 0 |
+| The same while the box downloads 20 MB through the iPhone at 43 Mbit/s | 67 ms | 0 |
+| Same Wi-Fi, home network on channel 52, 2026-12-23 | 50 ms | 0 |
 
 Time to the first picture from a closed app: 15 to 16 s before, 10.3 and 12.9 s over the hotspot alone, 4.2 to 6.4 s with
 the changes below when the iPhone has to join, 3.5 and 3.7 s when it is still on the hotspot. No effect was measured from
@@ -341,6 +344,11 @@ the iPhone for 30 instead of 60 frames, which put fewer frames on the screen (16
 | `shared/.../network/HotspotDriverFrequency.kt` (new); `ManualHotspotManager.kt` (`start`, `// CarLink`) | The hotspot's channel is read from the Wi-Fi driver (nl80211) and sent to the iPhone; null where Android denies the socket (SELinux enforcing), then "auto" as before | The iPhone was told "auto" and searched all channels: 3.3 and 3.8 s from the start message to its first connection, now 1.2 to 3.6 s (median 1.9). |
 | `shared/.../mfi/CachedCertificateAuthenticator.kt` (new); `MfiAuthenticationClient.kt` (`MfiAuthenticator.authenticationFailed`), `Iap2MfiAuthenticationClient.kt` (`run` calls it on every failure), `CarPlayController.kt` (`openLinuxMfi`), each `// CarLink` | A board chip's certificate is kept in memory, read in the background while Bluetooth connects, and dropped after any failed authentication | The box's I2C bus needs 1.4 s for it, and one connection read it up to three times. |
 | `shared/.../location/AndroidCarPlayLocationProvider.kt` (`wifiScansAllowed`, `scansStallWireless`, set by `CarPlaySettingsPolicy.apply` on this box), `common/.../CarPlayHostActivity.kt` (its `carLocation`), each `// CarLink` | GPS only while CarPlay runs wirelessly on this box | Network and fused location at 1 Hz made Google Play services search every channel for 46 % of the session. |
+
+The box's Wi-Fi driver moves the hotspot to the channel of the network the box joins (`gWlanMccToSccSwitchMode=3`), and
+the hotspot may only use channels 36-48. The stock settings call this "Allow Hotspot and Wi-Fi at the same time"
+(`persist.hotspot.wifi.not.only=1`, read by the box's Wi-Fi service); without it Android closes the hotspot when Wi-Fi
+turns on.
 
 CarLink side: `SessionManager` opens a hotspot that closed again (the box's first channel can be refused after it heard a
 foreign network), `TboxAmbient.wifiClosesHotspot` and Home's "Turn this box's Wi-Fi off". `scripts/tbox/hotspot.py` sets

@@ -49,20 +49,32 @@ class TboxAmbientTest {
         assertTrue(HeadUnitDetector.looksLikeCarDisplay(app))
     }
 
-    /** On the box 2026-12-22: joining the home Wi-Fi closed its hotspot, and with it CarPlay, every time. */
-    @Test fun aWifiNetworkTheBoxJoinedClosesItsHotspot() {
+    /**
+     * One radio, one channel: the box's hotspot follows the network the box joined, and it may only use channels 36-48.
+     * The home Wi-Fi on channel 52 closed it every time (2026-12-22); the iPhone's own shared internet on channel 40
+     * ran beside CarPlay without a stall (2026-12-23).
+     */
+    @Test fun onlyAWifiNetworkOnAChannelTheHotspotCannotUseClosesIt() {
         val connectivity = org.robolectric.Shadows.shadowOf(app.getSystemService(android.net.ConnectivityManager::class.java))
         val network = org.robolectric.shadows.ShadowNetwork.newInstance(7)
         connectivity.clearAllNetworks()
         connectivity.addNetwork(network, null)
         fun joined(transport: Int) = connectivity.setNetworkCapabilities(network, org.robolectric.shadows.ShadowNetworkCapabilities.newInstance()
             .also { org.robolectric.Shadows.shadowOf(it).addTransportType(transport) })
+        val info = org.robolectric.shadows.ShadowWifiInfo.newInstance()
+        fun closes(frequency: Int): Boolean {
+            org.robolectric.Shadows.shadowOf(info).setFrequency(frequency)
+            org.robolectric.Shadows.shadowOf(app.getSystemService(android.net.wifi.WifiManager::class.java)).setConnectionInfo(info)
+            return TboxAmbient.wifiClosesHotspot(app)
+        }
         joined(android.net.NetworkCapabilities.TRANSPORT_WIFI)
-        assertFalse(TboxAmbient.wifiClosesHotspot(app))
+        assertFalse("another device", closes(5260))
         onTheBox()
-        assertTrue(TboxAmbient.wifiClosesHotspot(app))
+        for (frequency in listOf(5180, 5200, 5220, 5240)) assertFalse("$frequency", closes(frequency))
+        for (frequency in listOf(5260, 5500, 5745, 2437)) assertTrue("$frequency", closes(frequency))
+        assertTrue("not told", closes(-1))
         joined(android.net.NetworkCapabilities.TRANSPORT_CELLULAR)
-        assertFalse(TboxAmbient.wifiClosesHotspot(app))
+        assertFalse("not on Wi-Fi", closes(5260))
     }
 
     /** An update from a build that already saved settings: those are the driver's. */

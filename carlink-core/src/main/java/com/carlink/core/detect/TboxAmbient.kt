@@ -3,6 +3,7 @@ package com.carlink.core.detect
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.net.wifi.WifiManager
 import android.os.Build
 import com.carlink.core.diagnostics.EventLog
 import com.carlink.core.settings.CarLinkPreferences
@@ -34,20 +35,27 @@ object TboxAmbient {
      */
     fun isStockSerialLink(path: String): Boolean = path == STOCK_SERIAL_LINK && isThisDevice()
 
+    /** Channels 36-48, the 5 GHz ones the box's hotspot may use (`SupportedChannelListIn5g` of its Soft AP). */
+    private val HOTSPOT_FREQUENCIES = 5180..5240
+
     /**
-     * The box is on a Wi-Fi network, so it cannot keep its hotspot open: the hotspot closes within a second, every
-     * time (2026-12-22). The stock receiver turns Wi-Fi off before it opens its hotspot; Android lets an app like
-     * CarLink not do that, so Home asks the driver.
+     * The box is on a Wi-Fi network whose channel its hotspot cannot use. It has one radio, so its hotspot moves to the
+     * channel of the network it joined, and closes when it may not (home Wi-Fi on channel 52, every time, 2026-12-22).
+     * On channels 36-48 both run together: with the iPhone's shared internet CarPlay stayed smooth, even during a
+     * download (2026-12-23). Another band would split the radio's time, so 2.4 GHz counts as closing too (not tried).
+     * Android lets an app like CarLink not turn Wi-Fi off, so Home asks the driver.
      */
+    @Suppress("DEPRECATION") // The callbacks that replace allNetworks and connectionInfo answer later; this is asked at once.
     fun wifiClosesHotspot(context: Context): Boolean {
         if (!isThisDevice()) return false
-        val connectivity = context.applicationContext.getSystemService(ConnectivityManager::class.java) ?: return false
-        @Suppress("DEPRECATION") // The callback that replaces allNetworks answers later; this is asked at once.
-        return connectivity.allNetworks.any { network ->
+        val app = context.applicationContext
+        val connectivity = app.getSystemService(ConnectivityManager::class.java) ?: return false
+        val joined = connectivity.allNetworks.any { network ->
             connectivity.getNetworkCapabilities(network)?.let {
                 it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && !it.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
             } == true
         }
+        return joined && app.getSystemService(WifiManager::class.java)?.connectionInfo?.frequency !in HOTSPOT_FREQUENCIES
     }
 
     /** UnifiedSettingsStore's file and one of the keys it writes at every save. */

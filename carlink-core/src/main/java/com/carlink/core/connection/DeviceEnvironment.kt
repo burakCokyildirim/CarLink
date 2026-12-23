@@ -202,7 +202,7 @@ class DeviceEnvironment(
     override fun turnOnCarHotspot(done: (Boolean) -> Unit): Boolean {
         if (!preferences.autoCarHotspot) return false
         if (TboxAmbient.wifiClosesHotspot(app)) {
-            EventLog.add("CarLink", "car hotspot: it cannot stay open while this box is on a Wi-Fi network")
+            EventLog.add("CarLink", "car hotspot: it cannot stay open on the channel of the Wi-Fi network this box is on")
             return false
         }
         if (!com.shilapi.xcertplay.network.CarHotspotTethering.permitted(app)) {

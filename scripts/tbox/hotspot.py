@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Connects wireless CarPlay over the TBox's own hotspot, as its stock receiver does (fork: tbox branch).
 
-The box has one Wi-Fi radio. While its Wi-Fi is on it searches for networks, which stalls CarPlay's picture, and
-joining one closes the hotspot. So "on" turns the box's Wi-Fi off, lets CarLink modify system settings (Android asks
-for that before an app may open the hotspot) and gives CarLink the hotspot's saved name and password, which Android
-tells only the shell. The password is never printed. It needs a debug build of CarLink that was opened once.
+The box has one Wi-Fi radio. While its Wi-Fi is on and not joined it searches for networks, which stalls CarPlay's
+picture for a moment, and joining one outside channels 36-48 closes the hotspot. So "on" turns the box's Wi-Fi off,
+lets CarLink modify system settings (Android asks for that before an app may open the hotspot) and gives CarLink the
+hotspot's saved name and password, which Android tells only the shell. To use the iPhone's internet on the box during
+CarPlay, turn the box's Wi-Fi on again and join the iPhone's Personal Hotspot. The password is never printed. It needs a debug build of CarLink that was opened once.
 
 Usage: scripts/tbox/hotspot.py on|off|status [serial]
 """

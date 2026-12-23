@@ -53,7 +53,7 @@
     <string name="carlink_home_error_hotspot_off_title">The car hotspot is off</string>
     <string name="carlink_home_error_hotspot_off_body">Turn on this screen’s hotspot, or use Wi-Fi Direct, which needs no hotspot.</string>
     <string name="carlink_home_error_hotspot_wifi_on_title">Turn this box’s Wi-Fi off</string>
-    <string name="carlink_home_error_hotspot_wifi_on_body">While its Wi-Fi is on, this box can’t keep open the network your iPhone connects to. CarPlay doesn’t need that Wi-Fi: the internet comes from the iPhone.</string>
+    <string name="carlink_home_error_hotspot_wifi_on_body">This box is on a Wi-Fi network whose channel it can’t share with the network your iPhone connects to. CarPlay doesn’t need that Wi-Fi.</string>
     <string name="carlink_home_error_hotspot_off_body_direct_crashes">This stereo restarts when Wi-Fi Direct is used, so wireless needs its hotspot. Turn the hotspot on, or connect with a USB cable.</string>
     <string name="carlink_home_error_hotspot_off_body_no_direct">This screen has no Wi-Fi Direct, so wireless needs its hotspot. Turn the hotspot on, or connect with a USB cable.</string>
     <string name="carlink_home_error_wifi_details_title">Add your Wi-Fi password</string>
