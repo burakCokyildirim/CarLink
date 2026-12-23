@@ -42,6 +42,11 @@ data class UnifiedSettings(
     val resumeMusic: Boolean = false,
     /** iPhone video on this screen, on the driver's switch instead of the gear (DiPlay #562). */
     val manualParkedVideo: Boolean = false,
+    /**
+     * CarPlay is told this car plays no video, whatever [manualParkedVideo] says: iOS 27 gives an app with the video
+     * entitlement (YouDash) its own window only in such a car. A change reconnects a running CarPlay session.
+     */
+    val youDashMode: Boolean = false,
     /** Sign CarPlay with the board's own MFi chip over I2C (an AI box such as a Carlinkit TBox). */
     val useBoardMfi: Boolean = false,
     /** The `/dev/i2c-N` where [useBoardMfi] found the chip; empty until found. */
@@ -123,6 +128,7 @@ class UnifiedSettingsStore(context: Context) {
         callAudioAsMedia = prefs.getBoolean("call_audio_as_media", false),
         resumeMusic = prefs.getBoolean("resume_music", false),
         manualParkedVideo = prefs.getBoolean("manual_parked_video", false),
+        youDashMode = prefs.getBoolean("youdash_mode", false),
         useBoardMfi = prefs.getBoolean("use_board_mfi", false),
         boardMfiPath = prefs.getString("board_mfi_path", "")!!,
         duckMusicForDirections = prefs.getBoolean("duck_music_directions", true),
@@ -167,6 +173,7 @@ class UnifiedSettingsStore(context: Context) {
             .putBoolean("call_audio_as_media", settings.callAudioAsMedia)
             .putBoolean("resume_music", settings.resumeMusic)
             .putBoolean("manual_parked_video", settings.manualParkedVideo)
+            .putBoolean("youdash_mode", settings.youDashMode)
             .putBoolean("use_board_mfi", settings.useBoardMfi)
             .putString("board_mfi_path", settings.boardMfiPath)
             .putBoolean("duck_music_directions", settings.duckMusicForDirections)

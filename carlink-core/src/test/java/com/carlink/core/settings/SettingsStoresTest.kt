@@ -45,6 +45,7 @@ class SettingsStoresTest {
             duckMusicForDirections = false,
             micGainDb = 9,
             androidAutoBack = false,
+            youDashMode = true,
         )
         UnifiedSettingsStore(app).save(settings)
         // A new instance reads what the old one wrote.

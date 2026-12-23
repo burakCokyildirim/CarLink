@@ -188,6 +188,9 @@
     <string name="carlink_settings_group_ai_box">AI box</string>
     <string name="carlink_settings_manual_parked_video">iPhone videosu bu ekranda</string>
     <string name="carlink_settings_manual_parked_video_detail">AI box gibi vitesi okuyamayan ekranlar için. Açıkken iPhone’un video uygulamaları, araç hareket etse de burada oynar. Aynı anahtar Ana ekranda da var ve CarPlay sürerken de çalışır.</string>
+    <string name="carlink_settings_manual_parked_video_youdash">YouDash modu açıkken kullanılmaz.</string>
+    <string name="carlink_settings_youdash_mode">YouDash modu</string>
+    <string name="carlink_settings_youdash_mode_detail">CarPlay’e bu ekranın video oynatmadığı söylenir; böylece YouDash kendi penceresini açabilir. Bu sırada iPhone’un diğer video uygulamaları burada oynamaz. CarLink, araç hareket ederken YouDash’i durduramaz: yalnızca park hâlinde kullanın. Değiştirince CarPlay yeniden bağlanır.</string>
     <string name="carlink_settings_board_mfi">Bu cihazın MFi çipini kullan</string>
     <string name="carlink_settings_board_mfi_searching">I2C hatları taranıyor; çip bulununca sonraki bağlantıda kullanılır.</string>
     <string name="carlink_settings_board_mfi_found">CarPlay, %1$s üzerindeki çiple imzalanıyor.</string>

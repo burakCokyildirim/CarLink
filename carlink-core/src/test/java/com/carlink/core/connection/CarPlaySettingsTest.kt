@@ -37,6 +37,7 @@ class CarPlaySettingsTest {
     @After fun restoreHooks() {
         CarPlayHostIntegration.vehicleIntegrations = true
         com.shilapi.xcertplay.hud.ManualParkedVideo.offered = false
+        com.shilapi.xcertplay.hud.ManualParkedVideo.suppressed = false
         com.shilapi.xcertplay.hud.ManualParkedVideo.enabled = false
         com.shilapi.xcertplay.location.AndroidCarPlayLocationProvider.scansStallWireless = false
         CarPlaySettingsPolicy.appearance = { CarLinkAppearance.DARK }
@@ -122,6 +123,32 @@ class CarPlaySettingsTest {
         assertFalse(com.shilapi.xcertplay.hud.ManualParkedVideo.allowed())
         com.shilapi.xcertplay.hud.ManualParkedVideo.enabled = true
         assertTrue(com.shilapi.xcertplay.hud.ManualParkedVideo.allowed())
+    }
+
+    /** YouDash mode: iOS gives YouDash its own window only in a car that does not offer video, whatever the Video switch says. */
+    @Test fun youDashModeStopsOfferingVideoUntilItIsOffAgain() {
+        org.robolectric.shadows.ShadowBuild.setModel("Bengal for arm64")
+        CarPlaySettingsPolicy.apply(app, map(UnifiedSettings(manualParkedVideo = true)))
+        assertTrue(BydOutputSettings.videoWhileParkedActive(app))
+        CarPlaySettingsPolicy.apply(app, map(UnifiedSettings(manualParkedVideo = true, youDashMode = true)))
+        assertFalse(com.shilapi.xcertplay.hud.ManualParkedVideo.offered)
+        assertFalse(BydOutputSettings.videoWhileParkedActive(app))
+        CarPlaySettingsPolicy.apply(app, map(UnifiedSettings(manualParkedVideo = true)))
+        assertTrue(BydOutputSettings.videoWhileParkedActive(app))
+        assertTrue(com.shilapi.xcertplay.hud.ManualParkedVideo.allowed())
+    }
+
+    /** On the BYD profile DiPlay's own switch would offer video too; it is held back, not changed, so it is back afterwards. */
+    @Test fun youDashModeHoldsBackABydsOwnVideoSwitchWithoutChangingIt() {
+        BydOutputSettings.setVideoWhileParked(app, true)
+        fun apply(on: Boolean) = CarPlaySettingsPolicy.apply(app,
+            map(UnifiedSettings(manualParkedVideo = true, youDashMode = on), profile = VehicleProfile.BYD_DILINK))
+        apply(true)
+        assertTrue(com.shilapi.xcertplay.hud.ManualParkedVideo.suppressed)
+        assertFalse(BydOutputSettings.videoWhileParkedActive(app))
+        assertTrue(BydOutputSettings.videoWhileParked(app))
+        apply(false)
+        assertTrue(BydOutputSettings.videoWhileParkedActive(app))
     }
 
     /** Its Wi-Fi scans stall wireless CarPlay (2026-12-22), so there only GPS is asked for; other screens keep every source. */

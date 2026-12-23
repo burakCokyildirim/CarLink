@@ -312,9 +312,10 @@ gets them; the app manifest adds only `HomeActivity` and CarLink's UI entries.
 | --- | --- | --- |
 | `shared/.../hud/ManualParkedVideo.kt` (new) | `offered` and `enabled` (set by `CarPlaySettingsPolicy.apply`; `enabled` also live by Home's Video switch), `allowed()`: the switch alone, no speed or location | DiPlay #562: a screen that cannot read the gear (an AI box such as a Carlinkit TBox, a tablet) never offered iOS 27 video in car. |
 | `shared/.../hud/BydOutputSettings.kt` (`videoWhileParkedActive`, `// CarLink: #562 manual parked`) | Active also when `ManualParkedVideo.offered`, without the BYD gear probe | Offers `videoPlayback` in `/info` and SETUP at session start; on the Tbox also with the switch off, so turning it on needs no new connection. |
+| `shared/.../hud/ManualParkedVideo.kt` (`suppressed`), `BydOutputSettings.kt` (`videoWhileParkedActive`, `// CarLink: YouDash mode`) | No video offer while set, whatever the switches say; DiPlay's saved switch is not touched | YouDash mode: iOS 27 gives an app with the video entitlement its own window only in a car that does not offer video. |
 | `common/.../CarPlayVideo.kt` (`readParked`, `// CarLink: #562`) | Reads `ManualParkedVideo.allowed` instead of the BYD gear while offered | The gate polls every second, so the switch opens and closes the car's player in a running session. |
 
-CarLink side: `UnifiedSettings.manualParkedVideo`, `useBoardMfi`, `boardMfiPath`; Settings › Car › AI box;
+CarLink side: `UnifiedSettings.manualParkedVideo`, `youDashMode`, `useBoardMfi`, `boardMfiPath`; Settings › Car › AI box;
 `connection/BoardMfi.kt` finds the chip on a readable `/dev/i2c-N` (0x10/0x11) in the background and
 sets DiPlay's MFi target to `I2C` once found (the offline identity stays the fallback until then).
 

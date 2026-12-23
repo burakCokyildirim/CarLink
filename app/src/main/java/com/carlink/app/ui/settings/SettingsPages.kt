@@ -303,7 +303,12 @@ private fun AiBoxGroup(u: com.carlink.core.settings.UnifiedSettings, actions: Se
     SettingsGroup(stringResource(R.string.carlink_settings_group_ai_box)) {
         SwitchRow(stringResource(R.string.carlink_settings_manual_parked_video), u.manualParkedVideo,
             { on -> actions.update { it.copy(manualParkedVideo = on) } },
-            description = stringResource(R.string.carlink_settings_manual_parked_video_detail))
+            description = stringResource(if (u.youDashMode) R.string.carlink_settings_manual_parked_video_youdash
+                else R.string.carlink_settings_manual_parked_video_detail), enabled = !u.youDashMode)
+        GroupDivider()
+        SwitchRow(stringResource(R.string.carlink_settings_youdash_mode), u.youDashMode,
+            { on -> actions.update { it.copy(youDashMode = on) } },
+            description = stringResource(R.string.carlink_settings_youdash_mode_detail))
         GroupDivider()
         SwitchRow(stringResource(R.string.carlink_settings_board_mfi), u.useBoardMfi,
             { on -> actions.update { it.copy(useBoardMfi = on, boardMfiPath = if (on) it.boardMfiPath else "") } },

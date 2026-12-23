@@ -269,7 +269,9 @@ fun HomeScreen(vm: CarLinkViewModel, navigate: (Route) -> Unit,
     }
     val lastUsed = remember(home.phones, home.link.stage) { DeviceEnvironment.lastPhoneAddress(reportContext) }
     HomeContent(HomeUi(home, connection, network, permissionsNeeded, usual, effectiveStereo, failureReport, lastPaths, lastUsed,
-        attemptStartedAt, reportPending && failureReport == null, finishCount, priorityPhone, unified.manualParkedVideo), actions)
+        attemptStartedAt, reportPending && failureReport == null, finishCount, priorityPhone,
+        // YouDash mode offers the iPhone no video, so the switch would do nothing.
+        unified.manualParkedVideo.takeUnless { unified.youDashMode }), actions)
     // A second USB phone: the floating overlay asks over any screen; without the overlay
     // permission, or with the floating switcher off, Home asks itself.
     val pendingSwitch by vm.pendingSwitch.collectAsStateWithLifecycle()

@@ -74,6 +74,8 @@ data class CarPlayEngineSettings(
     val resumeMusic: Boolean = false,
     /** Video while parked on the driver's word (`ManualParkedVideo`, DiPlay #562); works on any vehicle profile. */
     val manualParkedVideo: Boolean = false,
+    /** Offer the iPhone no video at all (`UnifiedSettings.youDashMode`); wins over [manualParkedVideo]. */
+    val youDashMode: Boolean = false,
     /** Sign with the board's MFi chip ([BoardMfi]); [boardMfiPath] empty starts a search. */
     val useBoardMfi: Boolean = false,
     val boardMfiPath: String = "",
@@ -261,6 +263,7 @@ object CarPlaySettingsPolicy {
             callAudioAsMedia = settings.callAudioAsMedia,
             resumeMusic = settings.resumeMusic,
             manualParkedVideo = settings.manualParkedVideo,
+            youDashMode = settings.youDashMode,
             useBoardMfi = settings.useBoardMfi,
             boardMfiPath = settings.boardMfiPath,
             duckMusicForDirections = settings.duckMusicForDirections,
@@ -341,7 +344,9 @@ object CarPlaySettingsPolicy {
         BydOutputSettings.setEnabled(context, vehicle.navigationOutput)
         if (!vehicle.forceBydExtrasOff) applyBattery(context, vehicle.shareBattery, vehicle.chargingPlugs)
         // Offered on the AI box with the switch off too: the switch then works without a new connection.
-        val videoOffered = values.manualParkedVideo || com.carlink.core.detect.TboxAmbient.isThisDevice()
+        // Never in YouDash mode: iOS gives YouDash its own window only in a car that does not offer video.
+        val videoOffered = !values.youDashMode &&
+            (values.manualParkedVideo || com.carlink.core.detect.TboxAmbient.isThisDevice())
         if (vehicle.forceBydExtrasOff) {
             // Written only when on: several of DiPlay's setters commit synchronously.
             fun off(isOn: (Context) -> Boolean, set: (Context, Boolean) -> Unit) { if (isOn(context)) set(context, false) }
@@ -361,6 +366,8 @@ object CarPlaySettingsPolicy {
         }
         // Manual parked video (DiPlay #562): the driver's word replaces the gear on any profile.
         com.shilapi.xcertplay.hud.ManualParkedVideo.offered = videoOffered
+        // The BYD profile keeps DiPlay's own switch, which would offer video by the car's gear.
+        com.shilapi.xcertplay.hud.ManualParkedVideo.suppressed = values.youDashMode
         com.shilapi.xcertplay.hud.ManualParkedVideo.enabled = values.manualParkedVideo
         if (videoOffered && !BydOutputSettings.videoWhileParked(context)) {
             BydOutputSettings.setVideoWhileParked(context, true)

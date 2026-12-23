@@ -577,6 +577,7 @@ class CarLinkViewModel(application: Application) : AndroidViewModel(application)
         // Engines read their settings at the start of each session (SessionManager writes them).
         refreshNetwork()
         session.onSettingsChanged()
+        if (before.youDashMode != next.youDashMode) session.onVideoOfferChanged()
     }
 
     /** Share battery's check: may show the car's ADB approval dialog, then reads the battery once. */

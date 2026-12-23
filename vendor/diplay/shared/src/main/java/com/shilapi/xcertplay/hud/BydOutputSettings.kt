@@ -151,7 +151,7 @@ object BydOutputSettings {
         prefs(context).edit().putBoolean(KEY_CLUSTER_SONG_ON_CHANGE, enabled).apply()
 
     fun videoWhileParkedActive(context: Context): Boolean =
-        videoWhileParked(context) &&
+        videoWhileParked(context) && !ManualParkedVideo.suppressed && // CarLink: YouDash mode
             (ManualParkedVideo.offered || supportedInSelectedMode(context) { it.gearSupported }) // CarLink: #562 manual parked
 
     /**

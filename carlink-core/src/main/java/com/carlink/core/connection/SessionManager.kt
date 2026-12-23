@@ -796,6 +796,17 @@ class SessionManager(
         checkAgain()
     }
 
+    /**
+     * YouDash mode changed. The iPhone learns whether the car offers video only as a session starts, so a CarPlay
+     * session (also one still connecting) starts again with the new offer. Unlike [retry] it never waits for a dial.
+     */
+    fun onVideoOfferChanged() {
+        val s = _state.value as? SessionState.Active ?: return
+        if (s.request.engine != Engine.CARPLAY) return
+        note("the video offer changed; starting CarPlay again")
+        start(s.request)
+    }
+
     /** This screen's own Wi-Fi went off: a hotspot it kept closed can open now (TboxAmbient.wifiClosesHotspot). */
     fun onWifiOff() {
         val s = _state.value as? SessionState.Blocked ?: return

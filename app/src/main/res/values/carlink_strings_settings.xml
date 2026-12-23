@@ -188,6 +188,9 @@
     <string name="carlink_settings_group_ai_box">AI box</string>
     <string name="carlink_settings_manual_parked_video">iPhone video on this screen</string>
     <string name="carlink_settings_manual_parked_video_detail">For screens that cannot read the gear, such as an AI box. While this is on, the iPhone\'s video apps play here, whether or not the car is moving. The same switch is on Home, and works during CarPlay too.</string>
+    <string name="carlink_settings_manual_parked_video_youdash">Not used while YouDash mode is on.</string>
+    <string name="carlink_settings_youdash_mode">YouDash mode</string>
+    <string name="carlink_settings_youdash_mode_detail">CarPlay is told this screen plays no video, so YouDash can open its own window. The iPhone\'s other video apps do not play here meanwhile, and CarLink cannot stop YouDash while the car moves: use it only when parked. Changing this reconnects CarPlay.</string>
     <string name="carlink_settings_board_mfi">Use this device\'s MFi chip</string>
     <string name="carlink_settings_board_mfi_searching">Searching the I2C buses; the next connection uses the chip once it is found.</string>
     <string name="carlink_settings_board_mfi_found">Signs CarPlay with the chip on %1$s.</string>

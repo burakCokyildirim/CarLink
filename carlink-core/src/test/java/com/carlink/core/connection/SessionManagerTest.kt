@@ -600,6 +600,23 @@ class SessionManagerTest {
         assertTrue(m.state.value is SessionState.Blocked)
     }
 
+    /** The iPhone learns whether the car offers video only as a session starts, so a running CarPlay session starts again. */
+    @Test fun aChangedVideoOfferRestartsOnlyARunningCarPlaySession() {
+        val m = manager()
+        m.onVideoOfferChanged(); idle()
+        assertEquals("nothing runs, nothing starts", 0, starts.size)
+        m.connect("AA:BB", PhoneKind.IPHONE, "iPhone"); idle()
+        carPlay.emit(AdapterEvent.Connected); idle()
+        m.onVideoOfferChanged(); idle()
+        assertEquals(2, starts.size)
+        assertEquals(starts[0], starts[1])
+        assertEquals("AA:BB", active(m).request.phoneAddress)
+        assertEquals("the old session stopped first", 1, log.count { it == "CARPLAY stop" })
+        m.connect("CC:DD", PhoneKind.ANDROID, "Pixel"); idle()
+        m.onVideoOfferChanged(); idle()
+        assertEquals("Android Auto is left alone", 3, starts.size)
+    }
+
     @Test fun reconnectingOnTheSamePathReusesTheKeptGroupAndKeepsTheNormalDeadlines() {
         val m = manager()
         m.connect("AA:BB", PhoneKind.ANDROID, "Pixel"); idle()

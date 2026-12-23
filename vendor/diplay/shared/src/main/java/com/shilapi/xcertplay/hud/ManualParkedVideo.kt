@@ -15,6 +15,12 @@ object ManualParkedVideo {
      */
     @Volatile var offered = false
 
+    /**
+     * No video offer from this session, whatever [offered] and DiPlay's own switch say (CarLink's YouDash mode).
+     * DiPlay's saved switch stays as the driver left it.
+     */
+    @Volatile var suppressed = false
+
     /** The driver's switch, live: [com.shilapi.xcertplay.orchestration.VideoInCarGate] polls it. */
     @Volatile var enabled = false
 
