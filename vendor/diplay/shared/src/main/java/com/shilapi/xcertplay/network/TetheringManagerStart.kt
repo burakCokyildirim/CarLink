@@ -3,6 +3,7 @@ package com.shilapi.xcertplay.network
 import android.content.Context
 import android.os.ResultReceiver
 import java.lang.reflect.Constructor
+import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
 import java.lang.reflect.Proxy
 import java.util.concurrent.CompletableFuture
@@ -20,7 +21,18 @@ internal object TetheringManagerStart {
         val api = Api.find() ?: throw NoSuchMethodException("TetheringManager.startTethering is not reachable")
         val manager = context.applicationContext.getSystemService(TETHERING_SERVICE)
             ?: throw NoSuchMethodException("no tethering service")
-        start({ answer -> api.call(manager, answer) }, ANSWER_MILLIS, { receiver.send(it, null) }, log)
+        start({ answer -> refusalsOf { api.call(manager, answer) } }, ANSWER_MILLIS, { receiver.send(it, null) }, log)
+    }
+
+    /**
+     * An error out of Android's own code arrives as [InvocationTargetException], after which [CarHotspotTethering] tries
+     * the shell's start only for a [SecurityException]; any other one must leave that way open too.
+     */
+    internal fun refusalsOf(call: () -> Unit) = try {
+        call()
+    } catch (error: InvocationTargetException) {
+        val cause = error.targetException
+        throw if (cause is SecurityException) cause else ReflectiveOperationException("tethering refused: $cause", cause)
     }
 
     /**

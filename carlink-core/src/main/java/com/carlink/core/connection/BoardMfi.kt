@@ -6,6 +6,7 @@ import android.os.Looper
 import com.carlink.core.diagnostics.EventLog
 import com.carlink.core.settings.UnifiedSettingsStore
 import com.shilapi.xcertplay.AirPlayPersistence
+import com.shilapi.xcertplay.mfi.MfiAuthenticationClient
 import com.shilapi.xcertplay.mfi.MfiDeviceScanner
 import com.shilapi.xcertplay.orchestration.MfiTarget
 import com.shilapi.xcertplay.transport.LinuxI2cTransport
@@ -69,10 +70,15 @@ object BoardMfi {
     fun detect(): String? = candidates().firstNotNullOfOrNull { device ->
         runCatching {
             LinuxI2cTransport.open(device.path).use { transport ->
-                MfiDeviceScanner(transport, probeTimeoutMillis = PROBE_MILLIS).scan().chip?.let { device.path }
+                MfiDeviceScanner(transport, probeTimeoutMillis = PROBE_MILLIS).scan().chip
+                    ?.takeIf { isAuthenticationProtocol(MfiAuthenticationClient(transport, it.address7Bit).protocolMajor()) }
+                    ?.let { device.path }
             }
         }.getOrNull()
     }
+
+    /** Apple's chips speak version 2 or 3. The scan alone also accepts another device at that address, such as a sensor. */
+    internal fun isAuthenticationProtocol(major: Int): Boolean = major in 2..3
 
     /** Readable and writable I2C buses, lowest number first. */
     fun candidates(): List<File> =

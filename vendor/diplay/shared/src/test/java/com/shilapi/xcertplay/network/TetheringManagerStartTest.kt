@@ -41,6 +41,29 @@ class TetheringManagerStartTest {
         assertTrue(log.single().contains("5"))
     }
 
+    @Test fun anErrorInsideAndroidStillGoesToTheShell() {
+        var on = false
+        val result = CarHotspotTethering.enable(1_000, { false }, { true }, { on }, startFallback = { on = true; true }) {
+            TetheringManagerStart.refusalsOf { throw java.lang.reflect.InvocationTargetException(IllegalStateException("no")) }
+        }
+        assertEquals(CarHotspotTethering.Result.READY, result)
+        assertThrows(SecurityException::class.java) {
+            TetheringManagerStart.refusalsOf { throw java.lang.reflect.InvocationTargetException(SecurityException("no")) }
+        }
+    }
+
+    /** Android 11+ takes this way; without a tethering service it says so instead of trying the older call. */
+    @Test fun android11AndNewerStartThroughTetheringManager() {
+        val context = object : android.content.ContextWrapper(org.robolectric.RuntimeEnvironment.getApplication()) {
+            override fun getApplicationContext() = this
+            override fun getSystemService(name: String): Any? = null
+        }
+        val error = assertThrows(NoSuchMethodException::class.java) {
+            PlatformTetheringStart.start(context, android.os.ResultReceiver(null), log::add)
+        }
+        assertEquals("no tethering service", error.message)
+    }
+
     @Test fun aCancelledStartKeepsItsInterruption() {
         Thread.currentThread().interrupt()
         start { }
