@@ -385,6 +385,12 @@ internal object HostSessions {
         publishIfClosed()
     }
 
+    /**
+     * [CarPlayBackgroundSession.stop] is over. It counts as a session until then, so neither [teardownFinished] nor
+     * [closed] could tell the end of one stopped from the notification when its window was already destroyed.
+     */
+    fun backgroundStopped() = publishIfClosed()
+
     fun stop(completion: () -> Unit) {
         stopWaiters += completion
         if (stopping) return

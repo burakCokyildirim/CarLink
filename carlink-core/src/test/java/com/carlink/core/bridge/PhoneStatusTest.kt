@@ -48,6 +48,20 @@ class PhoneStatusTest {
         PhoneReports.belongTo(null)
     }
 
+    @Test fun theIphonesClockIsRead() {
+        // 2026-12-24T00:00:00Z is 819,763,200 s after 2001-01-01T00:00:00Z.
+        val seconds = java.nio.ByteBuffer.allocate(8).putLong(819_763_200L).array()
+        val time = PhoneTime.from(frame(PhoneTime.DEVICE_TIME_UPDATE, 0 to seconds, 1 to b(0, 180), 2 to b(0)), 5_000)
+        assertEquals(PhoneTime(java.time.Instant.parse("2026-12-24T00:00:00Z").toEpochMilli(), 5_000), time)
+    }
+
+    @Test fun aClockThatCannotBeRightIsNotPassedOn() {
+        assertEquals(null, PhoneTime.from(frame(PhoneTime.DEVICE_TIME_UPDATE, 0 to ByteArray(8)), 1)) // 2001
+        assertEquals(null, PhoneTime.from(frame(PhoneTime.DEVICE_TIME_UPDATE, 0 to ByteArray(8) { -1 }), 1))
+        assertEquals(null, PhoneTime.from(frame(PhoneTime.DEVICE_TIME_UPDATE, 0 to b(1, 2)), 1))
+        assertEquals(null, PhoneTime.from(frame(PhoneTime.DEVICE_TIME_UPDATE, 1 to b(0, 180)), 1))
+    }
+
     @Test fun nonsenseChangesNothing() {
         val before = PhoneStatus(80, true, 2, "Örnek")
         assertEquals(before, before.with(frame(PhoneStatus.POWER_UPDATE, 6 to b(255, 255))))

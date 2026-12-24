@@ -439,6 +439,7 @@ class Iap2IdentificationClient(private val session: Iap2Session) {
             0xae01, // PowerUpdate
             0x4158, // CommunicationsUpdate
             0x4155, // CallStateUpdate
+            0x4e0b, // CarLink: DeviceTimeUpdate, for a head unit whose own clock is lost (bridge/PhoneReports)
             0x4300, // CarPlayAvailability
         )
         private val MESSAGE_LIST_PARAMETERS = setOf(6, 7)

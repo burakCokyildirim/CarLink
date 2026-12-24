@@ -73,6 +73,20 @@ class CarLinkHostSessionsTest {
         assertEquals(listOf<CarPlayHostIntegration.HostState>(CarPlayHostIntegration.HostState.Closed), states)
     }
 
+    /** The notification's Disconnect on a hidden display: the window is destroyed before the teardown is over. */
+    @Test fun aBackgroundStopWhoseWindowGoesFirstStillEndsTheSession() {
+        val host = FakeHost()
+        HostSessions.opened(host)
+        CarPlayBackgroundSession.stopWith { done -> host.end { CarPlayBackgroundSession.clear(); done() } }
+        CarPlayBackgroundSession.stop()
+        HostSessions.closed(host)
+        assertTrue(states.isEmpty()) // the teardown still runs
+        host.finishTeardown()
+        idle()
+        assertFalse(CarPlayHostIntegration.hasSession())
+        assertEquals(listOf<CarPlayHostIntegration.HostState>(CarPlayHostIntegration.HostState.Closed), states)
+    }
+
     @Test fun stopRequestsDuringATeardownShareItsCompletion() {
         val host = FakeHost()
         HostSessions.opened(host)

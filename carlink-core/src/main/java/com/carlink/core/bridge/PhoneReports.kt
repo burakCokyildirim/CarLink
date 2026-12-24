@@ -1,5 +1,6 @@
 package com.carlink.core.bridge
 
+import android.os.SystemClock
 import com.carlink.core.connection.SessionManager
 import com.carlink.core.connection.toLinkState
 import com.carlink.core.core.Engine
@@ -18,6 +19,10 @@ internal object PhoneReports {
     @Volatile var status = PhoneStatus()
         private set
     @Volatile var lanes = emptyList<LaneGuidanceLane>()
+        private set
+
+    /** The iPhone's clock; kept across sessions, because it stays right whichever phone told it. */
+    @Volatile var time: PhoneTime? = null
         private set
 
     /** Told when a report or the route changed, on the iAP2 thread. */
@@ -39,6 +44,7 @@ internal object PhoneReports {
     fun accept(frame: Iap2Frame) {
         when (frame.messageId) {
             PhoneStatus.POWER_UPDATE, PhoneStatus.COMMUNICATIONS_UPDATE -> status = status.with(frame)
+            PhoneTime.DEVICE_TIME_UPDATE -> time = PhoneTime.from(frame, SystemClock.elapsedRealtime()) ?: return
             in ROUTE_GUIDANCE_FRAMES -> Unit
             else -> return
         }

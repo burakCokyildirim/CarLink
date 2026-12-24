@@ -31,6 +31,7 @@ internal data class BridgeState(
     val uiScale: Int = 100,
     val sidePanel: String? = null,
     val carIconAt: Long? = null,
+    val phoneTime: PhoneTime? = null,
 ) {
     fun toBundle(): Bundle = Bundle().apply {
         putInt("version", VERSION)
@@ -42,6 +43,10 @@ internal data class BridgeState(
         putInt("uiScale", uiScale)
         sidePanel?.let { putString("sidePanel", it) }
         carIconAt?.let { putLong("carIconAt", it) }
+        phoneTime?.let {
+            putLong("phoneTimeMillis", it.millis)
+            putLong("phoneTimeAtElapsed", it.atElapsed)
+        }
     }
 
     companion object {

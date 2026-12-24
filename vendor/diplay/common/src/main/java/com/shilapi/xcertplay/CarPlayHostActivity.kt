@@ -7542,6 +7542,10 @@ internal object CarPlayBackgroundSession {
     @Synchronized fun hasSession(): Boolean = stopAction != null || stopping
     private val stopWaiters = mutableListOf<() -> Unit>()
 
+    /** CarLink: tests give the stop action without a controller. */
+    @androidx.annotation.VisibleForTesting
+    @Synchronized internal fun stopWith(action: (() -> Unit) -> Unit) { stopAction = action }
+
     fun stop(completion: () -> Unit = {}) {
         val action: (((() -> Unit)) -> Unit)?
         synchronized(this) {
@@ -7555,6 +7559,7 @@ internal object CarPlayBackgroundSession {
                 stopping = false
                 stopWaiters.toList().also { stopWaiters.clear() }
             }
+            HostSessions.backgroundStopped() // CarLink: Closed, when the window went before the teardown ended
             callbacks.forEach { it() }
         }
     }

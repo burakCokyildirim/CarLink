@@ -42,12 +42,12 @@ class BridgeCommandsTest {
         commands.run("connect", null)
         commands.run("connect", args { putString("phoneKey", "k") })
         commands.run("openUrl", args { putString("url", "maps:") })
-        commands.run("uiScale", args { putInt("percent", 110) })
+        commands.run("uiScale", args { putInt("percent", 183) })
         commands.run("sidePanel", args { putString("share", "half") })
         commands.run("sidePanel", args { putString("share", "third") })
         commands.run("sidePanel", args { putString("share", "off") })
         assertTrue(commands.run("carIconGoesHome", args { putBoolean("on", true) }).getBoolean("ok"))
-        assertEquals(listOf("connect null", "connect k", "openUrl maps:", "uiScale 110", "sidePanel 3", "sidePanel 4", "sidePanel null",
+        assertEquals(listOf("connect null", "connect k", "openUrl maps:", "uiScale 183", "sidePanel 3", "sidePanel 4", "sidePanel null",
             "carIcon true"), done)
     }
 
@@ -57,7 +57,7 @@ class BridgeCommandsTest {
         }
         refused("openUrl", null, "bad_argument")
         refused("uiScale", args { putInt("percent", 79) }, "bad_argument")
-        refused("uiScale", args { putInt("percent", 131) }, "bad_argument")
+        refused("uiScale", args { putInt("percent", 201) }, "bad_argument")
         refused("uiScale", null, "bad_argument")
         refused("sidePanel", args { putString("share", "most") }, "bad_argument")
         refused("carIconGoesHome", null, "bad_argument")

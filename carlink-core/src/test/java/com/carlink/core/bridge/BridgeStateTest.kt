@@ -88,6 +88,12 @@ class BridgeStateTest {
         assertEquals(setOf("key", "name", "connected", "near"), bundle.keySet())
     }
 
+    @Test fun thePhonesClockComesWithTheMomentItWasRead() {
+        val bundle = BridgeState(phoneTime = PhoneTime(1_782_000_000_000, 5_000)).toBundle()
+        assertEquals(1_782_000_000_000, bundle.getLong("phoneTimeMillis"))
+        assertEquals(5_000L, bundle.getLong("phoneTimeAtElapsed"))
+    }
+
     @Test fun aRouteAndItsLanesBecomeBundles() {
         val route = CarPlayGlance.Snapshot(connected = true, maneuverType = 2, drivingSide = 1, distanceMeters = 350, road = "Road",
             arrivalEpochSeconds = 1_800_000_000, remainingMeters = 12_000)

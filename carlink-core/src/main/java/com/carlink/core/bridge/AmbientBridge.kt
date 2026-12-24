@@ -103,6 +103,7 @@ internal class AmbientBridge(context: Context) : BridgeActions {
             uiScale = uiScale(),
             sidePanel = BridgeCommands.shareName(CarPlayHostIntegration.sidePanelSixths),
             carIconAt = BridgeCarIcon.tappedAt,
+            phoneTime = PhoneReports.time,
         )
     }
 

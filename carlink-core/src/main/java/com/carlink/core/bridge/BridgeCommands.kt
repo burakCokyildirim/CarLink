@@ -42,7 +42,7 @@ internal class BridgeCommands(private val actions: BridgeActions) {
 
     companion object {
         const val BAD_ARGUMENT = "bad_argument"
-        val SCALE_RANGE = 80..130
+        val SCALE_RANGE = 80..200
         private const val MAX_URL = 2048
         private val URL = Regex("[A-Za-z][A-Za-z0-9+.-]*:[^\\s\\p{Cntrl}]*")
 

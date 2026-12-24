@@ -384,6 +384,8 @@ state and a few commands; every call checks its package and certificate (`bridge
 
 | Where | Hook | Why |
 | --- | --- | --- |
+| `common/.../CarPlayHostIntegration.kt` (`HostSessions.backgroundStopped`), `CarPlayHostActivity.kt` (`CarPlayBackgroundSession.stop`, `stopWith` for tests) | `Closed` is also published when a background stop ends after its window | The notification's Disconnect with CarPlay on the launcher's hidden display: the session stayed "running" and could not be connected again. |
+| `shared/.../transport/Iap2IdentificationClient.kt` (`0x4e0b`, `// CarLink`) | DeviceTimeUpdate is among the messages taken from the phone; an iPhone that refuses it gets the identification again without it | The Tbox's clock starts wrong after every power cut, and only the iPhone knows the time in a car park. |
 | `shared/.../glance/CarPlayGlance.kt` (`hostFrames`; `onFrame` wraps `accept`, `// CarLink`) | Each iAP2 frame after the glance took it; `bridge/PhoneStatus` reads PowerUpdate (0xAE01) and CommunicationsUpdate (0x4158) from it | The glance has one listener, DiPlay's widget. DiPlay subscribes to battery, signal and carrier and never read them. |
 | `shared/.../airplay/AirPlaySession.kt` (`requestUi`), `orchestration/CarPlayController.kt` and `common/.../CarPlayHostIntegration.kt` (`openPhoneUi`) | Sends `requestUI` with a URL to the iPhone | The launcher opens Maps, Now Playing or a route in CarPlay. |
 | `common/.../CarPlayHostIntegration.kt` (`sidePanelSixths`, `onSidePanel`, `showSidePanel`), `CarPlayHostActivity.kt` (`sidePanelShown` setter, `sessionHost.showSidePanel`) | Shows and hides DiPlay's side panel from outside its menu and tells its share | The launcher puts its own cards beside CarPlay. |
