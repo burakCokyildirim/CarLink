@@ -49,14 +49,18 @@ class PhoneStatusTest {
     }
 
     @Test fun theIphonesClockIsRead() {
-        // 2026-12-24T00:00:00Z is 819,763,200 s after 2001-01-01T00:00:00Z.
-        val seconds = java.nio.ByteBuffer.allocate(8).putLong(819_763_200L).array()
-        val time = PhoneTime.from(frame(PhoneTime.DEVICE_TIME_UPDATE, 0 to seconds, 1 to b(0, 180), 2 to b(0)), 5_000)
+        // Counted from 1970: on the Tbox (2026-12-24) a 2001 epoch put the time exactly 978,307,200 s ahead.
+        val time = PhoneTime.from(frame(PhoneTime.DEVICE_TIME_UPDATE, 0 to seconds(1_798_070_400L), 1 to b(0, 180), 2 to b(0)), 5_000)
         assertEquals(PhoneTime(java.time.Instant.parse("2026-12-24T00:00:00Z").toEpochMilli(), 5_000), time)
     }
 
+    private fun seconds(value: Long) = java.nio.ByteBuffer.allocate(8).putLong(value).array()
+
     @Test fun aClockThatCannotBeRightIsNotPassedOn() {
-        assertEquals(null, PhoneTime.from(frame(PhoneTime.DEVICE_TIME_UPDATE, 0 to ByteArray(8)), 1)) // 2001
+        listOf(1_798_070_400L - 978_307_200L, 1_798_070_400L + 978_307_200L).forEach { otherEpoch ->
+            assertEquals(null, PhoneTime.from(frame(PhoneTime.DEVICE_TIME_UPDATE, 0 to seconds(otherEpoch)), 1))
+        }
+        assertEquals(null, PhoneTime.from(frame(PhoneTime.DEVICE_TIME_UPDATE, 0 to ByteArray(8)), 1))
         assertEquals(null, PhoneTime.from(frame(PhoneTime.DEVICE_TIME_UPDATE, 0 to ByteArray(8) { -1 }), 1))
         assertEquals(null, PhoneTime.from(frame(PhoneTime.DEVICE_TIME_UPDATE, 0 to b(1, 2)), 1))
         assertEquals(null, PhoneTime.from(frame(PhoneTime.DEVICE_TIME_UPDATE, 1 to b(0, 180)), 1))
