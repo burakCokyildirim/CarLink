@@ -5,6 +5,7 @@ CarLink's releases, newest first. Versions follow `major.minor.patch`; each one 
 is what the in-app update popup shows.
 
 ## [Unreleased]
+- The floating button stays away while CarPlay or Android Auto is on another display than the main one (a home screen that keeps the picture in its own window). It used to float over that home screen.
 - "Return to CarPlay" (or Android Auto) now brings the picture to the screen CarLink is on. When it had started in a home screen's small CarLink window, the button seemed to do nothing (Tbox Ambient).
 - Carlinkit Tbox Ambient (this fork): recognised by itself. On the first start video, the board's MFi chip (/dev/i2c-0) and starting with the car are on, the floating button is off, and the box counts as a car display although it has a modem. Later choices are never overwritten.
 - The board's MFi chip is found even when another device answers at one of its addresses. If it stops answering, CarLink's own files sign instead; without them Home names the chip. Settings says when no chip answered.

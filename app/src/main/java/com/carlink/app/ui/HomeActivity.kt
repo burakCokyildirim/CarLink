@@ -128,7 +128,7 @@ class HomeActivity : ComponentActivity() {
      */
     private fun openProjectionOnLaunch(launch: LaunchIntoProjection.Launch?, recreated: Boolean, how: String) {
         val decision = LaunchIntoProjection.decide(launch, recreated,
-            Connection.get(this).state.value, com.carlink.app.switcher.ProjectionVisibility.front.value.projections)
+            Connection.get(this).state.value, com.carlink.app.switcher.ProjectionVisibility.front.value.resumedProjections)
         // Every start from outside (not a recreation): shows what a launcher or wheel app sends (#176).
         if (!recreated) com.carlink.core.diagnostics.EventLog.add("Home", LaunchIntoProjection.logLine(how, launch, decision))
         if (decision == LaunchIntoProjection.Decision.PROJECTION) {

@@ -150,7 +150,7 @@ object SwitcherController {
                 if (projectionChanged && button != null) relayout()
                 // Any CarLink or projection activity means a session can exist; only then is the
                 // session layer touched (creating it early would change its start-up behaviour).
-                if (state.projections.isNotEmpty() || state.carLinkScreenInFront) observeSession()
+                if (state.resumedProjections.isNotEmpty() || state.carLinkScreenInFront) observeSession()
                 evaluate()
             }
         }
@@ -225,7 +225,7 @@ object SwitcherController {
         val show = SwitcherRules.shouldShow(session, front.projections, front.carLinkScreenInFront,
             canDrawOverlays(), preferences.floatingSwitcher, panelOpen = panel != null)
         val inputs = "show=$show phase=${(session as? SessionState.Active)?.phase?.javaClass?.simpleName} " +
-            "projections=${front.projections} carLinkInFront=${front.carLinkScreenInFront} overlay=${canDrawOverlays()} " +
+            "projections=${front.projections} resumed=${front.resumedProjections} carLinkInFront=${front.carLinkScreenInFront} overlay=${canDrawOverlays()} " +
             "enabled=${preferences.floatingSwitcher} panel=${panel != null} prompt=${prompt != null}"
         if (inputs != lastDecision) {
             lastDecision = inputs

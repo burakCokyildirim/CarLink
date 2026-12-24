@@ -21,12 +21,19 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /** What is in front, as far as the floating switcher cares. */
 data class FrontState(
-    /** Engines whose projection activity is resumed. */
+    /** Engines whose projection activity is resumed on the main display, where the switcher's windows are. */
     val projections: Set<Engine> = emptySet(),
+    /** Engines whose projection activity is resumed on any display, also a launcher's own hidden one. */
+    val resumedProjections: Set<Engine> = emptySet(),
     /** Resumed CarLink screens in the main process (Home and anything it opens). */
     val carLinkScreens: Int = 0,
 ) {
     val carLinkScreenInFront: Boolean get() = carLinkScreens > 0
+
+    fun withProjection(engine: Engine, resumed: Boolean, onMainDisplay: Boolean) = copy(
+        projections = if (resumed && onMainDisplay) projections + engine else projections - engine,
+        resumedProjections = if (resumed) resumedProjections + engine else resumedProjections - engine,
+    )
 }
 
 /**
@@ -34,14 +41,16 @@ data class FrontState(
  *
  * CarPlay's [CarPlayHostActivity] lives in the main process, so an [Application.ActivityLifecycleCallbacks]
  * sees it directly. Android Auto's [AapProjectionActivity] lives in ":aa"; that process runs
- * [installInEngineProcess], whose callbacks send one explicit package broadcast per resume and
- * pause (the same pattern as AaEngineHooks' state broadcasts). Resumed/paused rather than
+ * [installInEngineProcess], whose callbacks send one explicit package broadcast per resume, pause
+ * and move to another display (the same pattern as AaEngineHooks' state broadcasts). Resumed/paused rather than
  * started/stopped: a paused projection (split screen partner focused, picture-in-picture, a system
- * dialog on top) is not where the driver is looking.
+ * dialog on top) is not where the driver is looking. Nor is one on another display than the main one
+ * (a launcher that keeps CarPlay on its own display); [ProjectionScreens] follows moves between them.
  */
 object ProjectionVisibility {
     private const val ACTION = "com.carlink.app.action.SWITCHER_PROJECTION"
     private const val EXTRA_VISIBLE = "visible"
+    private const val EXTRA_MAIN_DISPLAY = "main_display"
     private const val EXTRA_PID = "pid"
     /** ":aa" → main: the driver pressed the learned "CarLink controls" wheel button over Android Auto. */
     const val ACTION_CONTROLS_KEY = "com.carlink.app.action.SWITCHER_CONTROLS_KEY"
@@ -57,15 +66,18 @@ object ProjectionVisibility {
     fun installInMainProcess(app: Application) {
         if (installed) return
         installed = true
+        val screens = ProjectionScreens { _, resumed, onMain -> setProjection(Engine.CARPLAY, resumed, onMain) }
         app.registerActivityLifecycleCallbacks(object : LifecycleAdapter() {
-            override fun onActivityResumed(activity: Activity) = update(activity, resumed = true)
-            override fun onActivityPaused(activity: Activity) = update(activity, resumed = false)
+            override fun onActivityResumed(activity: Activity) =
+                if (activity is CarPlayHostActivity) screens.resumed(activity) else countCarLinkScreen(activity, 1)
+            override fun onActivityPaused(activity: Activity) =
+                if (activity is CarPlayHostActivity) screens.paused(activity) else countCarLinkScreen(activity, -1)
         })
         ContextCompat.registerReceiver(app, object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 val visible = intent.getBooleanExtra(EXTRA_VISIBLE, false)
                 aaPid = if (visible) intent.getIntExtra(EXTRA_PID, 0) else 0
-                setProjection(Engine.ANDROID_AUTO, visible)
+                setProjection(Engine.ANDROID_AUTO, visible, intent.getBooleanExtra(EXTRA_MAIN_DISPLAY, true))
             }
         }, IntentFilter(ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
     }
@@ -85,15 +97,18 @@ object ProjectionVisibility {
                 false -> true
             }
         }
+        val screens = ProjectionScreens { _, resumed, onMain ->
+            app.sendBroadcast(Intent(ACTION).setPackage(app.packageName)
+                .putExtra(EXTRA_VISIBLE, resumed)
+                .putExtra(EXTRA_MAIN_DISPLAY, onMain)
+                .putExtra(EXTRA_PID, Process.myPid()))
+        }
         app.registerActivityLifecycleCallbacks(object : LifecycleAdapter() {
-            override fun onActivityResumed(activity: Activity) = report(activity, true)
-            override fun onActivityPaused(activity: Activity) = report(activity, false)
-
-            private fun report(activity: Activity, visible: Boolean) {
-                if (activity !is AapProjectionActivity) return
-                app.sendBroadcast(Intent(ACTION).setPackage(app.packageName)
-                    .putExtra(EXTRA_VISIBLE, visible)
-                    .putExtra(EXTRA_PID, Process.myPid()))
+            override fun onActivityResumed(activity: Activity) {
+                if (activity is AapProjectionActivity) screens.resumed(activity)
+            }
+            override fun onActivityPaused(activity: Activity) {
+                if (activity is AapProjectionActivity) screens.paused(activity)
             }
         })
     }
@@ -104,30 +119,26 @@ object ProjectionVisibility {
      */
     fun forgetDeadEngineProcess(context: Context) {
         val pid = aaPid
-        if (pid == 0 || Engine.ANDROID_AUTO !in _front.value.projections) return
+        if (pid == 0 || Engine.ANDROID_AUTO !in _front.value.resumedProjections) return
         val alive = runCatching {
             context.getSystemService(ActivityManager::class.java)?.runningAppProcesses?.any { it.pid == pid }
         }.getOrNull() ?: true
         if (!alive) {
             aaPid = 0
-            setProjection(Engine.ANDROID_AUTO, false)
+            setProjection(Engine.ANDROID_AUTO, resumed = false, onMainDisplay = false)
         }
     }
 
-    private fun update(activity: Activity, resumed: Boolean) {
-        when {
-            activity is CarPlayHostActivity -> setProjection(Engine.CARPLAY, resumed)
-            // Activities of the main process other than the projection: CarLink's own screens.
-            isCarLinkScreen(activity) -> _front.value = _front.value.let {
-                it.copy(carLinkScreens = (it.carLinkScreens + if (resumed) 1 else -1).coerceAtLeast(0))
-            }
-        }
+    /** Activities of the main process other than the projection: CarLink's own screens. */
+    private fun countCarLinkScreen(activity: Activity, change: Int) {
+        if (!isCarLinkScreen(activity)) return
+        _front.value = _front.value.let { it.copy(carLinkScreens = (it.carLinkScreens + change).coerceAtLeast(0)) }
     }
 
     private fun isCarLinkScreen(activity: Activity) = activity.javaClass.name.startsWith("com.carlink.app.")
 
-    private fun setProjection(engine: Engine, visible: Boolean) {
-        _front.value = _front.value.let { it.copy(projections = if (visible) it.projections + engine else it.projections - engine) }
+    private fun setProjection(engine: Engine, resumed: Boolean, onMainDisplay: Boolean) {
+        _front.value = _front.value.withProjection(engine, resumed, onMainDisplay)
     }
 
     private abstract class LifecycleAdapter : Application.ActivityLifecycleCallbacks {
