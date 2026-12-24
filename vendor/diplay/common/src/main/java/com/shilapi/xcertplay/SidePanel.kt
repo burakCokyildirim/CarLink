@@ -28,6 +28,18 @@ object SidePanelSettings {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_SIXTHS, sixths).apply()
 
     private const val KEY_SIXTHS = "carplay_sixths"
+
+    /** CarLink: another app (the user's launcher) is there to fill the part CarPlay leaves free: no panel, no pull tab. */
+    @Volatile var hostOwned = false
+
+    /** CarLink: declare the panel's areas for that app, also with the driver's own switch ([enabled]) off. */
+    fun hostAreas(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_HOST_AREAS, false)
+
+    fun setHostAreas(context: Context, declared: Boolean) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_HOST_AREAS, declared).apply()
+
+    private const val KEY_HOST_AREAS = "host_areas"
 }
 
 /** What a touch that starts on the side panel's pull tab turns out to be. */

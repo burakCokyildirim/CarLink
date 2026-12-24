@@ -50,7 +50,15 @@ object CarPlayGlance {
         return current
     }
 
+    /** CarLink: every iAP2 frame of a CarPlay session once the glance has taken it, on the iAP2 thread (the launcher bridge). */
+    @Volatile var hostFrames: ((Iap2Frame) -> Unit)? = null
+
     fun onFrame(frame: Iap2Frame) {
+        accept(frame)
+        hostFrames?.invoke(frame) // CarLink
+    }
+
+    private fun accept(frame: Iap2Frame) {
         if (frame.messageId == LANE_GUIDANCE_UPDATE) {
             // Lane guidance is a side channel: log it, hand it to whoever draws lanes, and leave
             // the route/now-playing state alone.

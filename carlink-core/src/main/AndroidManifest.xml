@@ -49,6 +49,8 @@
         <package android:name="com.car.service" />
         <!-- Changan/Coagent (ChinaTSP) voice assistant, the marker of that firmware: CoagentUnit. -->
         <package android:name="com.chinatsp.ifly" />
+        <!-- The user's own launcher, whose certificate the bridge checks: bridge/BridgeCaller. -->
+        <package android:name="com.ambient.launcher" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
@@ -113,6 +115,13 @@
                 <action android:name="android.bluetooth.device.action.UUID" />
             </intent-filter>
         </receiver>
+
+        <!-- The bridge for the user's own launcher. Open to bind, but every call checks the caller's package and certificate (bridge/BridgeCaller). -->
+        <service android:name="com.carlink.core.bridge.AmbientBridgeService" android:exported="true" tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="com.ambient.bridge.BIND" />
+            </intent-filter>
+        </service>
 
         <!-- Android Auto engine command endpoint (connection/aa); lives in (and starts) the ":aa" process. -->
         <receiver

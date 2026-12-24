@@ -345,6 +345,9 @@ class SessionManager(
     /** When the current projection's first picture came; a minute of it starts a fresh recovery budget. */
     private var connectedSince: Long? = null
     private var wirelessRecovery: Runnable? = null
+    /** When the last scheduled wireless recovery starts (`SystemClock.elapsedRealtime`); of use while the session is Retrying. */
+    @Volatile var recoveryAtElapsed = 0L
+        private set
     /** When the last session failed for good ([QUIET_AFTER_FAILURE_MILLIS]). */
     private var lastFailedAt = Long.MIN_VALUE / 2
     /** Stops watching for a network while a start is blocked on one ([watchForNetwork]); null when not watching. */
@@ -1660,6 +1663,7 @@ class SessionManager(
             a.plan.path == WirelessPath.WIFI_DIRECT && reason != FailureReason.WIFI_SETUP_FAILED)
         val phase = SessionState.Phase.Retrying(wirelessRecoveryCount, reason,
             ProgressStage.WAITING_FOR_PHONE, detail ?: reason.retryText(a.plan.engine))
+        recoveryAtElapsed = SystemClock.elapsedRealtime() + delay
         _state.value = current.copy(phase = phase, notice = null)
         note("wireless recovery in ${delay / 1000}s after $reason (${detail.orEmpty()})")
         val resume = Runnable {

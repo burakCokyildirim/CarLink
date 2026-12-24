@@ -85,7 +85,9 @@ class CarLinkApplication : App() {
             Unit
         }
         HostIntegration.openCarScreen = openCarSettings
-        com.shilapi.xcertplay.orchestration.CarPlayController.openCarScreen = openCarSettings
+        com.shilapi.xcertplay.orchestration.CarPlayController.openCarScreen = {
+            if (!com.carlink.core.bridge.BridgeCarIcon.tapped()) openCarSettings() // the launcher may want the tile for itself
+        }
         com.shilapi.xcertplay.orchestration.CarPlayController.onBoardMfi = { answered -> com.carlink.core.connection.BoardMfi.onAsked(this, answered) }
         // The projections' own chrome (waiting screens, session menus, panels) in CarLink's look.
         com.carlink.app.engine.EngineChrome.install(this)

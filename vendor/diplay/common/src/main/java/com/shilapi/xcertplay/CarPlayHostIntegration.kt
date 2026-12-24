@@ -283,6 +283,30 @@ object CarPlayHostIntegration {
     /** CarLink: opens Siri on the running session's iPhone (the stereo's voice key); false without one. */
     fun requestSiri(): Boolean = CarPlayBackgroundSession.snapshot()?.controller?.requestSiri() == true
 
+    /** CarLink: asks the running session's iPhone to show [url] in CarPlay; false without one. */
+    fun openPhoneUi(url: String): Boolean = CarPlayBackgroundSession.snapshot()?.controller?.openPhoneUi(url) == true
+
+    /** CarLink: CarPlay's share (sixths) while it leaves room for the side panel; null on the whole screen. */
+    @Volatile
+    var sidePanelSixths: Int? = null
+        private set
+
+    /** CarLink: told when [sidePanelSixths] changed. Main thread. */
+    @Volatile
+    var onSidePanel: (() -> Unit)? = null
+
+    internal fun publishSidePanel(sixths: Int?) {
+        if (sidePanelSixths == sixths) return
+        sidePanelSixths = sixths
+        onSidePanel?.invoke()
+    }
+
+    /**
+     * CarLink: moves CarPlay beside the side panel with the saved share ([SidePanelSettings.sixths]), or back to
+     * the whole screen. False when the session cannot (it started without the panel's areas). Main thread.
+     */
+    fun showSidePanel(show: Boolean): Boolean = HostSessions.showSidePanel(show)
+
     /**
      * CarLink: a full window that grows taller by at most a fifth keeps the session and scales
      * ([fullWindowGrewByStereoBars]; FYT stereos' bars). Default false: such a window reconnects for a
@@ -318,6 +342,7 @@ internal object HostSessions {
         fun end(done: () -> Unit)
         fun retryNow(): Boolean
         fun setInterfaceSizeLive(widthMm: Int): Boolean = false // CarLink
+        fun showSidePanel(show: Boolean): Boolean = false // CarLink
     }
 
     private const val MAX_ROUNDS = 8
@@ -371,6 +396,8 @@ internal object HostSessions {
     fun retryNow(): Boolean = liveHosts().lastOrNull()?.retryNow() == true
 
     fun setInterfaceSizeLive(widthMm: Int): Boolean = liveHosts().lastOrNull()?.setInterfaceSizeLive(widthMm) == true
+
+    fun showSidePanel(show: Boolean): Boolean = liveHosts().lastOrNull()?.showSidePanel(show) == true
 
     /** Guards [step] against a stop action that completes without clearing its session. */
     private var rounds = 0

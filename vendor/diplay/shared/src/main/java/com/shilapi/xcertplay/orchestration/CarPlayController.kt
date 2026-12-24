@@ -826,6 +826,18 @@ class CarPlayController(
         }
     }
 
+    /** CarLink: asks the iPhone to show [url] in CarPlay (requestUI: "maps:", "nowplaying:", a route's link); false without a session. */
+    fun openPhoneUi(url: String): Boolean {
+        if (closed) return false
+        val session = activeSession ?: return false
+        return try {
+            touchExecutor.execute { session.requestUi(url) }
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     /** Answers the ringing call on the iPhone (telephony Hook Switch), as the wheel's call button does. */
     fun answerCall(): Boolean = sendTelephony(TELEPHONY_HOOK_SWITCH)
 

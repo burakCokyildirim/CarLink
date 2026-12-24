@@ -375,3 +375,16 @@ turns on.
 CarLink side: `SessionManager` opens a hotspot that closed again (the box's first channel can be refused after it heard a
 foreign network), `TboxAmbient.wifiClosesHotspot` and Home's "Turn this box's Wi-Fi off". `scripts/tbox/hotspot.py` sets
 the box up; the numbers come from the engine's `video stats` lines and `dumpsys SurfaceFlinger --latency`.
+
+## TBox fork: the launcher bridge
+
+The user's own launcher ("Ambient", a separate app) binds `com.carlink.core.bridge.AmbientBridgeService` for the connection's
+state and a few commands; every call checks its package and certificate (`bridge/BridgeCaller`). The contract is the launcher's
+`docs/KOPRU.md`; both repositories hold the same AIDL files.
+
+| Where | Hook | Why |
+| --- | --- | --- |
+| `shared/.../glance/CarPlayGlance.kt` (`hostFrames`; `onFrame` wraps `accept`, `// CarLink`) | Each iAP2 frame after the glance took it; `bridge/PhoneStatus` reads PowerUpdate (0xAE01) and CommunicationsUpdate (0x4158) from it | The glance has one listener, DiPlay's widget. DiPlay subscribes to battery, signal and carrier and never read them. |
+| `shared/.../airplay/AirPlaySession.kt` (`requestUi`), `orchestration/CarPlayController.kt` and `common/.../CarPlayHostIntegration.kt` (`openPhoneUi`) | Sends `requestUI` with a URL to the iPhone | The launcher opens Maps, Now Playing or a route in CarPlay. |
+| `common/.../CarPlayHostIntegration.kt` (`sidePanelSixths`, `onSidePanel`, `showSidePanel`), `CarPlayHostActivity.kt` (`sidePanelShown` setter, `sessionHost.showSidePanel`) | Shows and hides DiPlay's side panel from outside its menu and tells its share | The launcher puts its own cards beside CarPlay. |
+| `common/.../SidePanel.kt` (`hostOwned`, `hostAreas`), `CarPlayHostActivity.kt` (`placeSidePanelTab`, `showSidePanel`, adopting a running session, the session's view areas; `// CarLink`) | While the launcher is bound (`hostOwned`), DiPlay draws neither its panel nor the pull tab; `hostAreas` declares the panel's areas without the driver's own switch | The launcher draws there, and nothing may lie over CarPlay. |

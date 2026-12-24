@@ -1,6 +1,7 @@
 package com.carlink.core.settings
 
 import android.content.Context
+import android.content.SharedPreferences
 import com.carlink.core.core.Engine
 import com.shilapi.xcertplay.AirPlayPersistence
 
@@ -209,6 +210,10 @@ class UnifiedSettingsStore(context: Context) {
 
     private inline fun <reified T : Enum<T>> enumOr(name: String?, default: T): T =
         name?.let { runCatching { enumValueOf<T>(it) }.getOrNull() } ?: default
+
+    /** Tells [listener] of every saved change until [unwatch]; the caller keeps the only strong reference to it. */
+    fun watch(listener: SharedPreferences.OnSharedPreferenceChangeListener) = prefs.registerOnSharedPreferenceChangeListener(listener)
+    fun unwatch(listener: SharedPreferences.OnSharedPreferenceChangeListener) = prefs.unregisterOnSharedPreferenceChangeListener(listener)
 
     /** Where the MFi chip was found, or empty. Not part of [save]: the search ends in the background, and a copy loaded before must not undo it. */
     fun saveBoardMfiPath(path: String) {

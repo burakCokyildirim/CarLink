@@ -22,6 +22,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
+    buildFeatures {
+        aidl = true // the launcher bridge (bridge/AmbientBridgeService)
+    }
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }

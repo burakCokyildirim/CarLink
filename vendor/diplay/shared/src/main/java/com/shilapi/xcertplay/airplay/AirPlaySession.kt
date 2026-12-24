@@ -441,6 +441,9 @@ class AirPlaySession(
         sendCommand(linkedMapOf("type" to "requestSiri", "params" to linkedMapOf("siriAction" to 3)))
     }
 
+    /** CarLink: the iPhone opens [url] on the CarPlay screen. */
+    fun requestUi(url: String): Boolean = sendCommand(linkedMapOf("type" to "requestUI", "params" to linkedMapOf("url" to url)))
+
     fun sendIapMessage(data: ByteArray, timeoutMillis: Long = 0L): Boolean {
         require(timeoutMillis >= 0) { "timeoutMillis must not be negative" }
         val command = linkedMapOf<String, Any?>(

@@ -777,6 +777,10 @@ open class CarPlayHostActivity : ComponentActivity() {
         }
     }
     private var sidePanelShown = false
+        set(value) { // CarLink: the launcher bridge shows the share
+            field = value
+            CarPlayHostIntegration.publishSidePanel(if (value) SidePanelSettings.sixths(this) else null)
+        }
     private val sidePanelTick = object : Runnable {
         override fun run() {
             refreshSidePanel()
@@ -795,6 +799,10 @@ open class CarPlayHostActivity : ComponentActivity() {
         }
         override fun retryNow(): Boolean = manualRetry()
         override fun setInterfaceSizeLive(widthMm: Int): Boolean = applyInterfaceSize(widthMm)
+        override fun showSidePanel(show: Boolean): Boolean { // CarLink
+            this@CarPlayHostActivity.showSidePanel(show)
+            return sidePanelShown == show
+        }
     }
     private val airPlayCommandExecutor: ExecutorService = Executors.newSingleThreadExecutor()
     private val logLines = ArrayDeque<LogEntry>()
@@ -2572,7 +2580,7 @@ open class CarPlayHostActivity : ComponentActivity() {
 
     private fun placeSidePanelTab(viewWidth: Int, viewHeight: Int) {
         val tab = sidePanelTab ?: return
-        val from = sidePanelOpenEdge()
+        val from = sidePanelOpenEdge().takeUnless { SidePanelSettings.hostOwned || !SidePanelSettings.enabled(this) } // CarLink
         val screen = sidePanelScreenRect(viewWidth, viewHeight)
         if (from == null || screen == null || sidePanelTabDrag != null) {
             if (sidePanelTabDrag == null) tab.visibility = View.GONE
@@ -2849,11 +2857,12 @@ open class CarPlayHostActivity : ComponentActivity() {
         if (!sent || target == null) return
         areas.use(target)
         sidePanelShown = show
-        sidePanel?.visibility = if (show) View.VISIBLE else View.GONE
+        val drawn = show && !SidePanelSettings.hostOwned // CarLink: the launcher draws there itself
+        sidePanel?.visibility = if (drawn) View.VISIBLE else View.GONE
         mainHandler.removeCallbacks(sidePanelTick)
-        if (show) startSidePanelTyres() else com.shilapi.xcertplay.hud.BydTyreStatus.stop()
-        if (show) sidePanelTick.run()
-        if (show) showSidePanelGripHint()
+        if (drawn) startSidePanelTyres() else com.shilapi.xcertplay.hud.BydTyreStatus.stop()
+        if (drawn) sidePanelTick.run()
+        if (drawn) showSidePanelGripHint()
         updateVideoLayout(view.width, view.height)
     }
 
@@ -5218,7 +5227,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             CarPlayViewAreas.build(display.widthPixels, display.heightPixels, listOf(
                 CarPlayViewAreas.Screen(display.widthPixels, display.heightPixels, portrait = display.heightPixels > display.widthPixels),
             ), dock, splitWindow, startPortrait = display.heightPixels > display.widthPixels,
-                sidePanel = SidePanelSettings.enabled(this), rightHandDrive = rightHandDrive,
+                sidePanel = SidePanelSettings.enabled(this) || SidePanelSettings.hostAreas(this), rightHandDrive = rightHandDrive,
                 sizeWidthsMm = sizeWidthsMm, sessionWidthMm = widthPhysicalMm) // CarLink
         } else {
             val (landscape, portrait) = CarPlayRotation.turningAreas(square, size.width, size.height,
@@ -5226,7 +5235,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             CarPlayViewAreas.build(square, square, listOf(
                 CarPlayViewAreas.Screen(landscape.first, landscape.second, portrait = false),
                 CarPlayViewAreas.Screen(portrait.first, portrait.second, portrait = true),
-            ), dock, splitWindow, startPortrait = size.height > size.width, sidePanel = SidePanelSettings.enabled(this),
+            ), dock, splitWindow, startPortrait = size.height > size.width, sidePanel = SidePanelSettings.enabled(this) || SidePanelSettings.hostAreas(this),
                 rightHandDrive = rightHandDrive, sizeWidthsMm = sizeWidthsMm, sessionWidthMm = liveBaseMm) // CarLink
                 ?.also { areas -> areas.sizeVariant(widthPhysicalMm)?.let(areas::use) } // CarLink: start at the chosen size
         }
@@ -5757,10 +5766,12 @@ open class CarPlayHostActivity : ComponentActivity() {
             // The live stream can outlast its Activity. Restore the Android view covering its
             // unused strip instead of leaving a blank third when a new host adopts the session.
             sidePanelShown = true
-            sidePanel?.visibility = View.VISIBLE
-            startSidePanelTyres()
-            sidePanelTick.run()
-            showSidePanelGripHint()
+            if (!SidePanelSettings.hostOwned) { // CarLink
+                sidePanel?.visibility = View.VISIBLE
+                startSidePanelTyres()
+                sidePanelTick.run()
+                showSidePanelGripHint()
+            }
         }
         MapMirrors.reapply()
         CarPlayBackgroundSession.store(snapshot.controller, snapshot.sink, snapshot.width, snapshot.height,

@@ -255,7 +255,7 @@ object Connection {
             main = Handler(Looper.getMainLooper()),
             profiles = ConnectionProfiles.sharedPreferences(app),
             startPerfSession = { Perf.experiments?.startSession { Perf.facts(app) } },
-        )
+        ).also(com.carlink.core.bridge.PhoneReports::follow)
     }
 
     /** Settings with the car's own hotspot filled in where the firmware lets CarLink read it. */
